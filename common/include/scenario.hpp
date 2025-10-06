@@ -11,15 +11,17 @@ namespace parse {
 
   struct material {
     std::string name;               // Nombre del material
-    int type;                       // Tipo de material: //0 = Matte, 1 = Metal, 2 = Refractive
+    std::string type;               // Tipo de material
     std::vector<float> parameters;  // Parametros del material
   };
 
   struct object {
     material material;
-    int type;                       // Tipo de objeto: 0 = Sphere, 1 = Cylinder
+    std::string type;               // Tipo de objeto
     std::vector<float> parameters;  // Parametros del objeto
   };
+
+  std::vector<parse::object> parse_scenario(std::string const & path);
 
 }  // namespace parse
 
