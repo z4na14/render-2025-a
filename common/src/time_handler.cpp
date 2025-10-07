@@ -1,18 +1,17 @@
-#ifdef DEBUG
-#include <string>
-#include <iostream>
 #include <ctime>
-#include <stdexcept>
 #include <print>
+#include <string>
 
-#include "log.hpp"
+#include "time_handler.hpp"
 
 
+// Función de apoyo para imprimir el tiempo actual
 void print_time() {
   // Coger tiempo actual
   time_t rawtime {0};
   if (time(&rawtime) == 0) {
-    throw std::runtime_error("Unable to fetch time");
+    std::println("Unable to fetch time");
+    return;
   }
 
   // Eliminar elementos innecesarios
@@ -22,5 +21,3 @@ void print_time() {
 
   std::print("[ {} ] ", timestamp);
 }
-
-#endif

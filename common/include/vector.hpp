@@ -32,7 +32,7 @@ namespace render {
     [[nodiscard]] vector cross_product(const vector& other) const;
 
     //Función que devuelve en un vector las coordenadas
-    [[nodiscard]] std::vector<double> get_coordinates() const;
+    [[nodiscard]] std::array<double, 3> get_coordinates() const;
 
 
   private:

@@ -1,5 +1,5 @@
 #include <cmath>
-#include <vector>
+#include <array>
 
 #include "vector.hpp"
 
@@ -28,7 +28,7 @@ namespace render {
   }
 
   //Funcion que devuelve el resultado de multiplicar un vector por un escalar
-  vector vector::scalar_multiply(double scalar) const {
+  vector vector::scalar_multiply(const double scalar) const {
     return vector{x * scalar, y * scalar, z * scalar};
   }
 
@@ -45,7 +45,7 @@ namespace render {
   }
 
   //Funcion que devuelve las coordenadas del vector
-  std::vector<double> vector::get_coordinates() const {
+  std::array<double, 3> vector::get_coordinates() const {
     return {x, y, z};
   }
 
