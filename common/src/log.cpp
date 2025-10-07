@@ -10,7 +10,7 @@
 
 void print_time() {
   // Coger tiempo actual
-  time_t rawtime = 0;
+  time_t rawtime {0};
   if (time(&rawtime) == 0) {
     throw std::runtime_error("Unable to fetch time");
   }
