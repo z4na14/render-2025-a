@@ -8,8 +8,7 @@
 #ifdef DEBUG
   void print_time();
   #define log(...) print_time();\
-    std::printf(__VA_ARGS__);\
-    std::cout << '\n';
+    std::println(__VA_ARGS__);
 
 #else
   #define log(...) ((void)0)

@@ -1,7 +1,6 @@
-add_library(common STATIC
-        include/log.hpp)
+add_library(common STATIC)
 
-target_sources(common 
+target_sources(common
     PRIVATE 
         src/vector.cpp
         src/log.cpp
