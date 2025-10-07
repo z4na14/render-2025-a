@@ -3,6 +3,7 @@
 #define PARSE_INPUT_HPP
 
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace parse {
@@ -18,6 +19,11 @@ namespace parse {
     material material;
     std::string type;               // Tipo de objeto
     std::vector<float> parameters;  // Parametros del objeto
+  };
+
+  struct scene_context {
+    std::vector<object> scenario;
+    std::unordered_map<std::string, material> materials;
   };
 
   std::vector<parse::object> parse_scenario(std::string const & path);
