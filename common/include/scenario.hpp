@@ -10,7 +10,6 @@ namespace parse {
   // Se definen 2 structs para guardar los datos del archivo de escenario
 
   struct material {
-    std::string name;               // Nombre del material
     std::string type;               // Tipo de material
     std::vector<float> parameters;  // Parametros del material
   };
