@@ -1,22 +1,20 @@
 #include <print>
+#include <iostream>
 
 #include "vector.hpp"
-
-// Log handler that expands only when DEBUG mode is specified
-#ifdef DEBUG
-  #include "time_handler.hpp"
-  #define log(...) print_time();\
-  std::println(std::cout, __VA_ARGS__);
-#else
-  #define log(...) ((void)0)
-#endif
+#include "log_handler.hpp"
+#include "shapes/sphere.hpp"
 
 
 int main() {
-  log("Starting AOS rendering");
+  log_info("Starting AOS rendering");
   const render::vector vec{1.0, 2.0, 3.0};
-  log("Vector magnitude {}", vec.magnitude());
+  log_info("Vector magnitude {}", vec.magnitude());
 
-  std::println("{}", vec.magnitude());
+  log_err("Vector magnitude {}", vec.magnitude());
+
+  std::println(std::cerr, "{}", vec.magnitude());
+
+  shapes::Sphere esfera1 {1, 2, 3, 2};
+  esfera1.print_coords();
 }
-

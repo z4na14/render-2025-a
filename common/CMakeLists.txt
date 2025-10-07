@@ -3,7 +3,9 @@ add_library(common STATIC)
 target_sources(common
     PRIVATE 
         src/vector.cpp
-        src/time_handler.cpp
+        src/log_handler.cpp
+        src/shapes/cilinder.cpp
+        src/shapes/sphere.cpp
 )
 
 target_compile_definitions(common
