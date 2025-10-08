@@ -10,7 +10,7 @@ namespace render {
   struct config {
     int aspect_widht  = 16;
     int aspect_length = 9;
-    int image_wight   = 1'920;
+    int image_width   = 1'920;
     double gamma      = 2.2;
 
     vector camera_position{0.0, 0.0, -10.0};
