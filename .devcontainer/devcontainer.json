@@ -9,9 +9,9 @@
   "workspaceFolder": "/workspace",
 
   // This ensures your host files are mounted correctly and are accessible by the `ubuntu` user
-  //"mounts": [
-  //  "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated"
-  //],
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated"
+  ],
 
 	// Configure tool-specific properties
 	"customizations": {
