@@ -26,8 +26,6 @@ namespace objects {
     }
   };
 
-  extern std::vector<sphere> sphere_collection;
-
 }
 
 

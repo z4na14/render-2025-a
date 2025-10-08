@@ -1,13 +1,13 @@
-add_library(common STATIC
-        src/shapes/shape.cpp)
+add_library(common STATIC)
 
 target_sources(common
     PRIVATE 
         src/vector.cpp
         src/log_handler.cpp
         src/parse_input.cpp
-        src/shapes/cilinder.cpp
+        src/shapes/cylinder.cpp
         src/shapes/sphere.cpp
+        src/shapes/shape.cpp
 )
 
 target_compile_definitions(common

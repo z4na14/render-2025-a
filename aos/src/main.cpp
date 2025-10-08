@@ -15,8 +15,4 @@ int main() {
   log_err("Vector magnitude {}", vec.magnitude());
 
   std::println(std::cerr, "{}", vec.magnitude());
-
-  objects::sphere_collection.emplace_back(1, 2, 3, 10);
-  objects::sphere_collection.at(0).print_coords();
-  log_info("Obj ID: {}", objects::sphere_collection.at(0).id);
 }

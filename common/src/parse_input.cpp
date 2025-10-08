@@ -1,6 +1,4 @@
-#include "scenario.hpp"
 #include <cstdlib>
-#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <print>
@@ -8,6 +6,12 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+#include "scenario.hpp"
+#include "shapes/cylinder.hpp"
+#include "shapes/sphere.hpp"
+#include "log_handler.hpp"
+
 
 std::unordered_map<std::string, int> const parameters = {
   // Unordered map con el número total de argumentos esperados
@@ -27,49 +31,52 @@ namespace {
   }
 
   // Esta función comprueba el numero de argumentos
-  void arg_counter(std::istringstream & stream, std::string const & err, std::string const & name) {
+  void arg_counter(std::istringstream const & stream, std::string const & err, std::string const & name) {
     std::istringstream temp_stream(stream.str());  // Comprobación nº argumentos
     int num     = expected_param(name);
     int counter = 0;
     std::string aux;
+    (void)err; // Evitar el error de variable sin usar cuando estamos en modo Release
 
     while (temp_stream >> aux) {
       counter++;
     }
 
-    if (counter < num) {  // Datos insuficientes
-      println(std::cerr, "Error: Invalid {0} material parameters\n{1}", name, err);
-      throw;
-    }
-
-    if (counter > num) {
-      println(std::cerr, "Extra data after configuration value for key: [{0}]\nExtra: {1}\n{2}",
-              name, aux, err);
-      throw;
+    if (counter < num or counter > num) {  // Datos insuficientes
+      log_err("Error: Invalid {0} material parameters\n{1}", name, err);
+      throw std::runtime_error("Invalid material parameters");
     }
   }
 
   // Esta función crea el objeto de la esfera y le da parametros
-  parse::sphere parse_sphere(std::istringstream & stream, std::string const & err) {
+  objects::sphere parse_sphere(std::istringstream & stream, std::string const & err) {
     arg_counter(stream, err, "sphere");
-    parse::sphere obj{};
-    stream >> obj.x >> obj.y >> obj.z >> obj.radius;
+
+    double x, y, z, radius;
+    stream >> x >> y >> z >> radius;
+    const objects::sphere obj{x, y, z, radius};
+
     if (stream.fail()) {
-      println(std::cerr, "Error: Invalid sphere parameters\n{0}", err);
-      throw;
+      log_err("Error: Invalid sphere parameters\n{0}", err);
+      throw std::runtime_error("Invalid sphere parameters");
     }
+
     return obj;
   }
 
   // Esta función crea el objeto del cilindro y le da parametros
-  parse::cylinder parse_cylinder(std::istringstream & stream, std::string const & err) {
+  objects::cylinder parse_cylinder(std::istringstream & stream, std::string const & err) {
     arg_counter(stream, err, "cylinder");
-    parse::cylinder obj{};
-    stream >> obj.x >> obj.y >> obj.z >> obj.ax >> obj.ay >> obj.az >> obj.radius;
+
+    double x, y, z, ax, ay, az, r;
+    stream >> x >> y >> z >> ax >> ay >> az >> r;
+    const objects::cylinder obj{x, y, z, r, render::vector{ax, ay, az}};
+
     if (stream.fail()) {
-      println(std::cerr, "Error: Invalid cylinder parameters\n{0}", err);
-      throw;
+      log_err("Error: Invalid cylinder parameters\n{0}", err);
+      throw std::runtime_error("Invalid cylinder parameters");
     }
+
     return obj;
   }
 
@@ -77,33 +84,32 @@ namespace {
   void parse_obj(std::string const & type, std::istringstream & stream,
                  parse::scene_context & scene_ctx, std::string const & err) {
     if (type == "sphere") {
-      parse::sphere obj = parse_sphere(stream, err);
+      objects::sphere obj = parse_sphere(stream, err);
       std::string mat_name;  // mat_name = nombre del material
       stream >> mat_name;
       auto search = scene_ctx.materials.find(mat_name);
 
       if (search == scene_ctx.materials.end()) {  // Comprueba si existe el material
-        println(std::cerr, "Error: Material not found: [{0}]\n{1}\n", mat_name, err);
-        throw;  // Material no encontrado
+        log_err("Error: Material not found: [{0}]\n{1}\n", mat_name, err);
+        throw std::runtime_error("Material not found");
       }
+
       obj.material = search->second;
       scene_ctx.spheres.push_back(obj);
-      return;
     }
 
     if (type == "cylinder") {
-      parse::cylinder obj = parse_cylinder(stream, err);
+      objects::cylinder obj = parse_cylinder(stream, err);
       std::string mat_name;  // mat_name = nombre del material
       stream >> mat_name;
-      auto search = scene_ctx.materials.find(mat_name);
+      const auto search = scene_ctx.materials.find(mat_name);
 
       if (search == scene_ctx.materials.end()) {  // Comprueba si existe el material
-        println(std::cerr, "Error: Material not found: [{0}]\n{1}\n", mat_name, err);
-        throw;  // Material no encontrado
+        log_err("Error: Material not found: [{0}]\n{1}\n", mat_name, err);
+        throw std::runtime_error("Material not found");  // Material no encontrado
       }
       obj.material = search->second;
       scene_ctx.cylinders.push_back(obj);
-      return;
     }
   }
 
@@ -119,8 +125,8 @@ namespace {
     }
 
     if (stream.fail() and !stream.eof()) {
-      println(std::cerr, "Error: Invalid {0} parameters\n{1}", type, err);
-      throw;
+      log_err("Error: Invalid {0} parameters\n{1}", type, err);
+      throw std::runtime_error("Invalid material parameters");
     }
 
     return mat;
@@ -133,8 +139,8 @@ namespace {
     parse::material mat = mat_param(type, stream, err);
 
     if (scene_ctx.materials.contains(name)) {  // Material duplicado
-      println(std::cerr, "Error: Material with name [{0}] already exists\n{1}\n", name, err);
-      throw;
+      log_err("Error: Material with name [{0}] already exists\n{1}\n", name, err);
+      throw std::runtime_error("Material with name [{0}] already exists");
     }
 
     scene_ctx.materials.insert({name, mat});
@@ -150,8 +156,8 @@ namespace parse {
     std::ifstream file(path);
 
     if (!file) {
-      println(std::cerr, "Error: File could not be opened");
-      throw;
+      log_err("Error: File could not be opened");
+      throw std::runtime_error("File could not be opened");
     }
 
     std::string text;   // Esta variable contiene la línea
@@ -171,16 +177,16 @@ namespace parse {
       if (first.back() == ':') {  // Tratamiento de errores en formato
         first.pop_back();
       } else {
-        println(std::cerr, "Error: Invalid format ':' not found\n{0}", err);
-        throw;
+        log_err("Error: Invalid format ':' not found\n{0}", err);
+        throw std::runtime_error("Invalid format ':' not found");
       }
       if (first == "matte" or first == "metal" or first == "refractive") {
         parse_mat(first, stream, scene_ctx, err);
       } else if (first == "sphere" or first == "cylinder") {
         parse_obj(first, stream, scene_ctx, err);
       } else {
-        println(std::cerr, "Error: Unknown scene entity: {0}", first);
-        throw;
+        log_err("Error: Unknown scene entity: {0}", first);
+        throw std::runtime_error("Unknown scene entity");
       }
     }
     return scene_ctx;

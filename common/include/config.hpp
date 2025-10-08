@@ -1,3 +1,6 @@
+#ifndef CONFIG_HPP
+#define CONFIG_HPP
+
 #include "vector.hpp"
 
 namespace render {
@@ -24,3 +27,5 @@ namespace render {
   };
 
 }  // namespace render
+
+#endif
