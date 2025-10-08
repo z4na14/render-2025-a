@@ -140,7 +140,7 @@ namespace {
 
     if (scene_ctx.materials.contains(name)) {  // Material duplicado
       log_err("Error: Material with name [{0}] already exists\n{1}\n", name, err);
-      throw std::runtime_error("Material with name [{0}] already exists");
+      throw std::runtime_error("Material with name [" + name + "] already exists");
     }
 
     scene_ctx.materials.insert({name, mat});
