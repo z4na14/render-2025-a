@@ -13,6 +13,8 @@ namespace objects {
     double r, h;
 
   public:
+    int id;
+    
     cilinder(const double dx, const double dy, const double dz,
       const double dr, const double dh): shape{dx, dy, dz}, r{dr}, h{dh}, direction{1,0,0} {
     };

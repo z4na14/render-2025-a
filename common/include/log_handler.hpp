@@ -1,8 +1,9 @@
 #ifndef LOG_HANDLER_HPP
 #define LOG_HANDLER_HPP
 
-#include <print>
 #include <iostream>
+#include <print>
+
 
 // Log handler that expands only when DEBUG mode is specified
 #ifdef DEBUG

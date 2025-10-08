@@ -1,4 +1,5 @@
 #include <vector>
+#include <print>
 
 #include "shapes/shape.hpp"
 #include "log_handler.hpp"
