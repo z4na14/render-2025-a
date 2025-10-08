@@ -1,4 +1,5 @@
-add_library(common STATIC)
+add_library(common STATIC
+        src/shapes/shape.cpp)
 
 target_sources(common
     PRIVATE 

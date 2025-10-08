@@ -2,15 +2,16 @@
 #define SHAPE_HPP
 
 
-namespace shapes {
+namespace objects {
 
-  class Shape {
+  class shape {
   protected:
     double x, y, z;
 
   public:
-    Shape(const double dx, const double dy, const double dz):
+    shape(const double dx, const double dy, const double dz):
       x(dx), y(dy), z(dz) {}
+    void print_coords();
   };
 
 }

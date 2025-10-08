@@ -1,5 +1,6 @@
 #include <print>
 #include <iostream>
+#include <vector>
 
 #include "vector.hpp"
 #include "log_handler.hpp"
@@ -15,6 +16,7 @@ int main() {
 
   std::println(std::cerr, "{}", vec.magnitude());
 
-  shapes::Sphere esfera1 {1, 2, 3, 2};
-  esfera1.print_coords();
+  objects::sphere_collection.emplace_back(1, 2, 3, 10);
+  objects::sphere_collection.at(0).print_coords();
+  log_info("Obj ID: {}", objects::sphere_collection.at(0).id);
 }
