@@ -8,7 +8,7 @@ namespace render {
   // Esto declara un tipo nuevo llamado render::config.
   // Es un struct con todos los parametros especificados en config.txt
   struct config {
-    int aspect_widht  = 16;
+    int aspect_width  = 16;
     int aspect_length = 9;
     int image_width   = 1'920;
     double gamma      = 2.2;
