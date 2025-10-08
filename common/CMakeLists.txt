@@ -5,6 +5,7 @@ target_sources(common
     PRIVATE 
         src/vector.cpp
         src/log_handler.cpp
+        src/parse_input.cpp
         src/shapes/cilinder.cpp
         src/shapes/sphere.cpp
 )

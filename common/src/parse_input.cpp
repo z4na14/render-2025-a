@@ -1,5 +1,3 @@
-// Funciones para leer los archivos de entrada
-#include "scenario.hpp"
 #include <cstdlib>
 #include <cstring>
 #include <exception>
@@ -9,11 +7,15 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <print>
 
-// FALTA IMPLEMENTAR ALGUNOS ERRORES Y TESTEAR
+#include "scenario.hpp"
+
+
 // Función para devolver número esperado de parámetros
 namespace {
 
+  // TODO: UNORDERED MAP PARA ESTA WEA CHEN UwU :D
   int expected_param(std::string const & name) {
     if (name == "matte") {
       return 3;
@@ -35,7 +37,7 @@ namespace {
     parse::object obj;
     obj.type    = type;
     int num     = expected_param(type);
-    float param = 0;
+    double param = 0;
     for (int i = 0; i < num; i++) {  // El loop se repite tantas veces como parametros esperados hay
       try {
         std::string aux;
@@ -43,6 +45,7 @@ namespace {
         param = std::stof(aux);
         obj.parameters.push_back(param);
       } catch (std::exception const & e) {  // Tipo de dato inválido
+        std::println("Error: Invalid {0} parameters\n{1}", type, err);
         std::cerr << "Error: Invalid " << type << " parameters\n" << err << "\n";
         std::exit(EXIT_FAILURE);
       }
@@ -72,10 +75,11 @@ namespace {
                  parse::scene_context & scene_ctx, std::string const & err) {
     parse::material mat;
     mat.type    = type;
-    int num     = expected_param(type);
-    float param = 0;
+    const int num     = expected_param(type);
+    double param = 0;
     std::string name;
     stream >> name;                  // La segunda palabra de stream es el nombre del material
+
     for (int i = 0; i < num; i++) {  // El loop se repite tantas veces como parametros esperados hay
       try {
         std::string aux;
@@ -91,8 +95,10 @@ namespace {
         std::exit(EXIT_FAILURE);
       }
     }
+
     std::string extra;
     stream >> extra;  // Datos extra
+
     if (!extra.empty()) {
       std::cerr << "Extra data after configuration value for key: [" << type << "]\n"
                 << "Extra: " << extra << "\n"
@@ -113,8 +119,8 @@ namespace parse {
   // Función para obtener los objetos del escenario
   std::vector<object> parse_scenario(std::string const & path) {
     scene_context scene_ctx;
-    std::unordered_map<std::string, material> materials;  // El hash table con materiales
-    std::vector<object> scenario;
+    const std::unordered_map<std::string, material> materials;  // El hash table con materiales
+    constexpr std::vector<object> scenario;
     scene_ctx.scenario  = scenario;
     scene_ctx.materials = materials;
     std::ifstream file(path);
