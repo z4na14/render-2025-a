@@ -16,17 +16,18 @@ namespace objects {
 
   public:
     int id;
+    render::vector direction;
     
-    cylinder(const double dx, const double dy, const double dz,
-      const double dr, const render::vector & d):
-        shape{dx, dy, dz}, r{dr}, id(cylinder_count++), direction{d} {
+    cylinder(const double dx, const double dy, const double dz, const double dr):
+        shape{dx, dy, dz}, r{dr}, id(cylinder_count++),
+        direction{render::vector{1, 0, 0}} {
 
       if (dx < 0 or dy < 0 or dz < 0 or dr < 0) {
         throw std::invalid_argument("cylinder::cylinder: All params must be positive");
       }
+
     };
 
-    render::vector direction;
   };
 
 }

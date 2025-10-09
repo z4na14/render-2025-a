@@ -23,6 +23,7 @@ namespace objects {
       if (dx < 0 or dy < 0 or dz < 0 or r < 0) {
         throw std::invalid_argument("sphere::sphere: All params must be positive");
       }
+
     }
   };
 

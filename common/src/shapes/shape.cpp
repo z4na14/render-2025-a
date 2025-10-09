@@ -1,12 +1,13 @@
-#include <vector>
-#include <print>
+#include <iostream>
+#include <format>
 
 #include "shapes/shape.hpp"
-#include "log_handler.hpp"
+#include "logging.hpp"
 
 
 namespace objects {
   void shape::print_coords() {
-    log_info("X: {0}, Y: {1}, Z: {2}", x, y, z);
+    util::log(std::cout,
+      std::format("X: {}, Y: {}, Z: {}", x, y, z));
   }
 }

@@ -1,6 +1,9 @@
 #ifndef SHAPE_HPP
 #define SHAPE_HPP
 
+#include <string>
+#include <vector>
+
 
 namespace parse {
 
@@ -25,7 +28,7 @@ namespace objects {
     parse::material material;
 
     shape(const double dx, const double dy, const double dz):
-      x(dx), y(dy), z(dz){}
+      x(dx), y(dy), z(dz) {}
     void print_coords();
   };
 

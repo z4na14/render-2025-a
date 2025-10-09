@@ -3,7 +3,7 @@ add_library(common STATIC)
 target_sources(common
     PRIVATE 
         src/vector.cpp
-        src/log_handler.cpp
+        src/time_handler.cpp
         src/parse_input.cpp
         src/shapes/cylinder.cpp
         src/shapes/sphere.cpp
@@ -16,6 +16,13 @@ target_compile_definitions(common
         $<$<CONFIG:Debug>:DEBUG>
 )
 
-target_include_directories(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(common PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+
+        # Usar header diferente dependiendo del perfil de CMake
+        $<IF:$<CONFIG:Debug>,
+            ${CMAKE_CURRENT_SOURCE_DIR}/include/debug,
+            ${CMAKE_CURRENT_SOURCE_DIR}/include/release
+        >)
 
 target_link_libraries(common PUBLIC Microsoft.GSL::GSL)
