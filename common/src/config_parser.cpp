@@ -1,10 +1,12 @@
-#include "../include/config_parser.hpp"
 #include <cctype>
 #include <cmath>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+
+#include "config_parser.hpp"
+
 
 namespace render {
 
@@ -15,11 +17,11 @@ namespace render {
     // trim elimina espacios y tabs al principio de una linea. Devuelve el string sin nada de esto
     inline std::string trim(std::string const & s) {
       size_t a = 0;
-      while (a < s.size() and (std::isspace((unsigned char) s[a]) != 0)) {
+      while (a < s.size() and (std::isspace(static_cast<unsigned char>(s[a])) != 0)) {
         ++a;
       }
       size_t b = s.size();
-      while (b > a and (std::isspace((unsigned char) s[b - 1]) != 0)) {
+      while (b > a and (std::isspace(static_cast<unsigned char>(s[b - 1])) != 0)) {
         --b;
       }
       return s.substr(a, b - a);
@@ -219,7 +221,7 @@ namespace render {
     // FUNCIÓN PARA PROCESAR CADA LINEA
 
     void process_line(std::string const & line_in, config & cfg) {
-      std::string line = trim(line_in);
+      const std::string line = trim(line_in);
       if (line.empty()) {
         return;
       }
@@ -269,10 +271,8 @@ namespace render {
 
       config cfg;
       std::string line;
-      int line_number = 0;
 
       while (std::getline(ifs, line)) {
-        ++line_number;
         process_line(line, cfg);
       }
       return cfg;

@@ -4,7 +4,8 @@ target_sources(common
     PRIVATE 
         src/vector.cpp
         src/time_handler.cpp
-        src/parse_input.cpp
+        src/scene_parser.cpp
+        src/config_parser.cpp
         src/shapes/cylinder.cpp
         src/shapes/sphere.cpp
         src/shapes/shape.cpp
