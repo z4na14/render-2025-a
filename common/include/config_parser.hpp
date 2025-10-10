@@ -6,8 +6,8 @@
 
 namespace render {
 
-// Lanza std::runtime_error si hay error en el formato
-config parse_config_file(const std::string &filename);
+  // Lanza std::runtime_error si hay error en el formato
+  config parse_config_file(std::string const & filename);
 
 }  // namespace render
 
