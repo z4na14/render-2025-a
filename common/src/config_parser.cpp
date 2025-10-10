@@ -1,7 +1,6 @@
 #include "../include/config_parser.hpp"
-#include <cmath>
-
 #include <cctype>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -224,17 +223,14 @@ namespace render {
       if (line.empty()) {
         return;
       }
-
       std::istringstream iss(line);
       std::string key;
       if (!(iss >> key)) {
         return;
       }
-
       if (key.back() != ':') {
         throw_error("Error: Unknown configuration key: [" + key + ":]", line_in);
       }
-
       std::vector<std::string> tokens;
       std::string t;
       while (iss >> t) {
