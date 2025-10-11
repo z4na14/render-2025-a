@@ -18,6 +18,6 @@ namespace parse {
 
   scene_context parse_scenario(std::string const & path);
 
-}  // namespace renderparse
+}  // namespace parse
 
 #endif
