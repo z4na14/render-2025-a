@@ -1,17 +1,16 @@
-#include <fstream>
-#include <iostream>
-#include <sstream>
-#include <string>
-#include <unordered_map>
-#include <vector>
-#include <stdexcept>
-
+#include "logging.hpp"
 #include "scenario.hpp"
 #include "shapes/cylinder.hpp"
 #include "shapes/sphere.hpp"
-#include "logging.hpp"
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
-
+// TODO cambiar errores y logging.hpp
 std::unordered_map<std::string, int> const parameters = {
   // Unordered map con el número total de argumentos esperados
   {     "metal", 6},
@@ -30,19 +29,27 @@ namespace {
   }
 
   // Esta función comprueba el numero de argumentos
-  void arg_counter(std::istringstream const & stream, std::string const & err, std::string const & name) {
+  void arg_counter(std::istringstream const & stream, std::string const & err,
+                   std::string const & name) {
     std::istringstream temp_stream(stream.str());  // Comprobación nº argumentos
-    const int num     = expected_param(name);
-    int counter = 0;
+    int const num = expected_param(name);
+    int counter   = 0;
     std::string aux;
-    (void)err; // Evitar el error de variable sin usar cuando estamos en modo Release
+    (void) err;  // Evitar el error de variable sin usar cuando estamos en modo Release
 
     while (temp_stream >> aux) {
       counter++;
     }
 
-    if (counter < num or counter > num) {  // Datos insuficientes
-      util::log(std::cerr, "Error: Invalid material parameters");
+    if (counter < num) {  // Datos insuficientes
+      util::log(std::cerr, std::format("Error: Invalid {} material parameters\n{}", name, err));
+      throw std::runtime_error("Invalid material parameters");
+    }
+
+    if (counter > num) {
+      util::log(std::cerr,
+                std::format("Extra data after configuration value for key: [{0}]\nExtra: {1}\n{2}",
+                            name, aux, err));
       throw std::runtime_error("Invalid material parameters");
     }
   }
@@ -51,16 +58,16 @@ namespace {
   objects::sphere parse_sphere(std::istringstream & stream, std::string const & err) {
     arg_counter(stream, err, "sphere");
 
-    double x {0};
-    double y {0};
-    double z {0};
-    double radius {0};
+    double x{0};
+    double y{0};
+    double z{0};
+    double radius{0};
 
     stream >> x >> y >> z >> radius;
-    const objects::sphere obj{x, y, z, radius};
+    objects::sphere const obj{x, y, z, radius};
 
     if (stream.fail()) {
-      util::log(std::cerr, "Error: Invalid sphere parameters");
+      util::log(std::cerr, std::format("Error: Invalid sphere parameters\n{}", err));
       throw std::runtime_error("Invalid sphere parameters");
     }
 
@@ -71,20 +78,20 @@ namespace {
   objects::cylinder parse_cylinder(std::istringstream & stream, std::string const & err) {
     arg_counter(stream, err, "cylinder");
 
-    double x  {0};
-    double y  {0};
-    double z  {0};
-    double ax {0};
-    double ay {0};
-    double az {0};
-    double r  {0};
+    double x{0};
+    double y{0};
+    double z{0};
+    double ax{0};
+    double ay{0};
+    double az{0};
+    double r{0};
 
     stream >> x >> y >> z >> ax >> ay >> az >> r;
     objects::cylinder obj{x, y, z, r};
-    obj.direction =  render::vector{ax, ay, az};
+    obj.direction = render::vector{ax, ay, az};
 
     if (stream.fail()) {
-      util::log(std::cerr, "Error: Invalid cylinder parameters");
+      util::log(std::cerr, std::format("Error: Invalid cylinder parameters\n{}", err));
       throw std::runtime_error("Invalid cylinder parameters");
     }
 
@@ -101,7 +108,7 @@ namespace {
       auto search = scene_ctx.materials.find(mat_name);
 
       if (search == scene_ctx.materials.end()) {  // Comprueba si existe el material
-        util::log(std::cerr, "Error: Material not found");
+        util::log(std::cerr, std::format("Error: Material not found [{}]\n{}", mat_name, err));
         throw std::runtime_error("Material not found");
       }
 
@@ -113,10 +120,10 @@ namespace {
       objects::cylinder obj = parse_cylinder(stream, err);
       std::string mat_name;  // mat_name = nombre del material
       stream >> mat_name;
-      const auto search = scene_ctx.materials.find(mat_name);
+      auto const search = scene_ctx.materials.find(mat_name);
 
       if (search == scene_ctx.materials.end()) {  // Comprueba si existe el material
-        util::log(std::cerr, "Error: Material not found");
+        util::log(std::cerr, std::format("Error: Material not found [{}]\n{}", mat_name, err));
         throw std::runtime_error("Material not found");  // Material no encontrado
       }
       obj.material = search->second;
@@ -136,7 +143,7 @@ namespace {
     }
 
     if (stream.fail() and !stream.eof()) {
-      util::log(std::cerr, "Error: Invalid parameters");
+      util::log(std::cerr, std::format("Error: Invalid {} parameters\n{}", type, err));
       throw std::runtime_error("Invalid material parameters");
     }
 
@@ -147,10 +154,11 @@ namespace {
                  parse::scene_context & scene_ctx, std::string const & err) {
     std::string name;
     stream >> name;  // La segunda palabra de stream es el nombre del material
-    const parse::material mat = mat_param(type, stream, err);
+    parse::material const mat = mat_param(type, stream, err);
 
     if (scene_ctx.materials.contains(name)) {  // Material duplicado
-      util::log(std::cerr, "Error: Material already exists");
+      util::log(std::cerr,
+                std::format("Error: Material with name [{}] already exists\n{}", name, err));
       throw std::runtime_error("Material with name [" + name + "] already exists");
     }
 
@@ -188,7 +196,7 @@ namespace parse {
       if (first.back() == ':') {  // Tratamiento de errores en formato
         first.pop_back();
       } else {
-        util::log(std::cerr, "Error: Invalid format ':' not found");
+        util::log(std::cerr, std::format("Error: Invalid format ':' not found\n{}", err));
         throw std::runtime_error("Invalid format ':' not found");
       }
       if (first == "matte" or first == "metal" or first == "refractive") {
@@ -196,7 +204,7 @@ namespace parse {
       } else if (first == "sphere" or first == "cylinder") {
         parse_obj(first, stream, scene_ctx, err);
       } else {
-        util::log(std::cerr, "Error: Unknown scene entity: ");
+        util::log(std::cerr, std::format("Error: Unknown scene entity: {}", first));
         throw std::runtime_error("Unknown scene entity");
       }
     }
