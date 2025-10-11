@@ -4,9 +4,9 @@
 #include "vector.hpp"
 #include <cstdint>
 
-namespace render {
+namespace parse {
 
-  // Esto declara un tipo nuevo llamado render::config.
+  // Esto declara un tipo nuevo llamado parseparse::config.
   // Es un struct con todos los parametros especificados en config.txt
   struct config {
     int aspect_width  = 16;
@@ -14,9 +14,9 @@ namespace render {
     int image_width   = 1'920;
     double gamma      = 2.2;
 
-    vector camera_position{0.0, 0.0, -10.0};
-    vector camera_target{0.0, 0.0, 0.0};
-    vector camera_north{0.0, 1.0, 0.0};
+    render::vector camera_position{0.0, 0.0, -10.0};
+    render::vector camera_target{0.0, 0.0, 0.0};
+    render::vector camera_north{0.0, 1.0, 0.0};
 
     double field_of_view  = 90.0;
     int samples_per_pixel = 20;
@@ -25,10 +25,12 @@ namespace render {
     std::uint64_t material_rng_seed = 13;
     std::uint64_t ray_rng_seed      = 19;
 
-    vector background_dark_color{0.25, 0.5, 1.0};
-    vector background_light_color{1.0, 1.0, 1.0};
+    render::vector background_dark_color{0.25, 0.5, 1.0};
+    render::vector background_light_color{1.0, 1.0, 1.0};
   };
 
-}  // namespace render
+  config parse_config_file(std::string const & filename);
+
+}  // namespace parseparse
 
 #endif

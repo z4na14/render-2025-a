@@ -4,7 +4,6 @@
 #include <stdexcept>
 
 #include "shapes/shape.hpp"
-#include "vector.hpp"
 
 
 namespace objects {
