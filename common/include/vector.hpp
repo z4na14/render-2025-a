@@ -39,6 +39,6 @@ namespace render {
     double x, y, z;
   };
 
-}  // namespace parseparse
+}  // namespace render
 
 #endif
