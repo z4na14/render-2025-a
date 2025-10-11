@@ -233,16 +233,11 @@ namespace render {
 
     void process_line(std::string const & line_in, config & cfg) {
       std::string line = trim(line_in);
-      if (line.empty()) {
-        return;
-      }
-
       std::istringstream iss(line);
       std::string key;
-      if (!(iss >> key)) {
+      if (line.empty() or !(iss >> key)) {
         return;
       }
-
       if (key.back() != ':') {
         util::log(std::cerr, "Error: Invalid configuration key format: [" + key + "]");
         throw std::runtime_error("Invalid configuration key");
