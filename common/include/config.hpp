@@ -31,6 +31,6 @@ namespace parse {
 
   config parse_config_file(std::string const & filename);
 
-}  // namespace parseparse
+}  // namespace parse
 
 #endif
