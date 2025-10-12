@@ -3,6 +3,7 @@
 
 #include "vector.hpp"
 #include <cstdint>
+#include <string>
 
 namespace parse {
 
