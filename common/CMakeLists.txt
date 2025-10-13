@@ -6,9 +6,9 @@ target_sources(common
         src/time_handler.cpp
         src/scene_parser.cpp
         src/config_parser.cpp
-        src/shapes/cylinder.cpp
-        src/shapes/sphere.cpp
-        src/shapes/shape.cpp
+        src/cylinder.cpp
+        src/sphere.cpp
+        src/shape.cpp
 )
 
 target_compile_definitions(common

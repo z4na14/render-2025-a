@@ -1,7 +1,7 @@
 #include "logging.hpp"
 #include "scenario.hpp"
-#include "shapes/cylinder.hpp"
-#include "shapes/sphere.hpp"
+#include "cylinder.hpp"
+#include "sphere.hpp"
 #include <fstream>
 #include <iostream>
 #include <sstream>
