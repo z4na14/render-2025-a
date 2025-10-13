@@ -3,6 +3,7 @@
 
 #include "config.hpp"
 #include "vector.hpp"
+#include "color.hpp"
 
 namespace render {
 
@@ -28,7 +29,6 @@ namespace render {
   public:
     pov(parse::config cfg);       // Constructor de la clase del punto de vista
     vector origen_punto_vista();  // Función que devuelve el origen de la ventana de proyección
-  };
 
 }  // namespace render
 

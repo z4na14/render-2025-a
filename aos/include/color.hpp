@@ -6,12 +6,14 @@
 namespace render {
 
   struct color_storage {
-    // Struct que almacenará la posición y color de cada pixel
-    int x, y, z;  // Posición del pixel
-    int r, g, b;  // Color del pixel
+    int x, y, z;
+    int r, g, b;
   };
 
   std::vector<color_storage> vector_aos;
+
+  // Guarda la información de cada pixel en el array
+  // usadolo como interfaz general para ambos algoritmos
   void save_color();
 
 }  // namespace render
