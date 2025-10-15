@@ -1,34 +1,50 @@
-#ifndef VECTOR_HPP
-#define VECTOR_HPP
+#ifndef POV_HPP
+#define POV_HPP
+
+#include <random>
 
 #include "config.hpp"
 #include "vector.hpp"
 #include "color.hpp"
 
+
 namespace render {
 
   class pov {
-    vector vista;    // Punto P que representa el punto de vista
+    vector posicion; // Punto P que representa el punto de vista
     vector destino;  // Punto D que representa el punto de destino de la visión
     vector norte;    // Vector n que representa el vector norte de la visión
     double angulo;   // Ángulo del campo de visión (GRADOS). Requiere ser cambiado a radianes
 
-    int image_size();            // Función que calcula el tamaño de la imagen a generar
-    vector vector_focal();       // Funcion que devuelve el vector focal
-    double distancia_focal();    // Funcion que devuelve la distancia focal
-    double altura_proyeccion();  // Función que devuelve la altura de la proyección
-    double anchura_ventana();    // Funcion que devuelve la anchura de la ventana
-    vector director_vf();        // Función que devuelve el vector director vf
-    vector director_u();         // Función que devuelve el vector director u
-    vector director_v();         // Funcion que devuelve el vector director v
-    vector vector_h();           // Función que devuelve el vector horizontal
-    vector vector_v();           // Función que devuelve el vector vertical
-    vector desplazamiento_x();   // Función que devuelve el vector de desplazamiento horizontal
-    vector desplazamiento_y();   // Función que devuelve el vector de desplazamiento vertical
+    std::array<int, 2> tamanio_imagen; // Tamaño de la ventana en pixeles (w x h)
+
+    std::mt19937_64 semilla;  // Semilla usada para generar números aleatorios
+    vector origen;            // Punto de la esquina superior izquierda
+
+    vector v_focal;  // Vector focal
+    double d_focal;  // Distancia focal
+    std::array<double, 2> tamanio_ventana; // Tamaño de la ventana en unidades (w x h)
+    std::array<vector, 2> v_directores;    // Vectores directores
+
+    inline int    altura_px();        // Altura de la imagen usando el ratio
+    inline vector vector_focal();     // Calculo del vector focal
+    inline double distancia_focal();  // Magnitud del vector focal
+    inline double altura_ventana();   // Altura de la ventana de proyección
+    inline double anchura_ventana();  // Anchura de la ventana de proyección
+    inline vector director_vf();      // Vector unitario del vector focal
+    inline vector director_u();       // Vector unitario horizontal de la ventana
+    inline vector director_v();       // Vector unitario vertical de la ventana
+    inline vector vector_h();         // Función que devuelve el vector horizontal
+    inline vector vector_v();         // Función que devuelve el vector vertical
+    inline vector desplazamiento_x(); // Función que devuelve el vector de desplazamiento horizontal
+    inline vector desplazamiento_y(); // Función que devuelve el vector de desplazamiento vertical
+
+    inline std::array<double, 2> origen_ventana();
 
   public:
     pov(parse::config cfg);       // Constructor de la clase del punto de vista
-    vector origen_punto_vista();  // Función que devuelve el origen de la ventana de proyección
+  };
+
 
 }  // namespace render
 
