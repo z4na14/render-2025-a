@@ -5,7 +5,6 @@
 
 #include "config.hpp"
 #include "vector.hpp"
-#include "color.hpp"
 
 
 namespace render {
