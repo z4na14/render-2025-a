@@ -1,11 +1,9 @@
-#include "config.hpp"
-
-
-#include <string>
 #include <iostream>
+#include <string>
 #include <format>
 #include <vector>
 
+#include "config.hpp"
 #include "logging.hpp"
 #include "scenario.hpp"
 #include "pov.hpp"
@@ -26,5 +24,5 @@ int main(const int argc, const char *argv[]) {
 
   render::pov pov {cfg, scene}; // POV: Le sabes al POV
   // TODO: Por aqui hay weas que no se pasan por referencia constante
-  render::output_image(pov.get_storage(), args.at(3));
+  render::output_image(render::vector_aos, args.at(3));
 }

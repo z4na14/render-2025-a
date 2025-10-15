@@ -1,7 +1,8 @@
 add_executable(render-aos)
 target_sources(render-aos 
-    PRIVATE 
-      src/main.cpp
+    PRIVATE
+        src/main.cpp
+        # src/color
 )
 target_include_directories(render-aos PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 

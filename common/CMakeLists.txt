@@ -9,6 +9,7 @@ target_sources(common
         src/cylinder.cpp
         src/sphere.cpp
         src/shape.cpp
+        src/pov.cpp
 )
 
 target_compile_definitions(common
