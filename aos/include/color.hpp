@@ -3,6 +3,9 @@
 
 #include <vector>
 
+#include "scenario.hpp"
+
+
 namespace render {
 
   struct color_storage {
@@ -12,9 +15,8 @@ namespace render {
 
   std::vector<color_storage> vector_aos;
 
-  // Guarda la información de cada pixel en el array
-  // usadolo como interfaz general para ambos algoritmos
-  void save_color();
+  void save_color(color_storage const & new_color);
+  void calculate_colors(pov const & pov, parse::scene_context const & scene);
 
 }  // namespace render
 #endif

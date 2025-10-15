@@ -23,6 +23,8 @@ int main(const int argc, const char *argv[]) {
   const parse::scene_context scene = parse::parse_scenario(args.at(2));
 
   render::pov pov {cfg, scene}; // POV: Le sabes al POV
+  render::calculate_colors(pov, scene);
+
   // TODO: Por aqui hay weas que no se pasan por referencia constante
   render::output_image(render::vector_aos, args.at(3));
 }
