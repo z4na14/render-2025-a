@@ -1,6 +1,6 @@
+#include "cylinder.hpp"
 #include "logging.hpp"
 #include "scenario.hpp"
-#include "cylinder.hpp"
 #include "sphere.hpp"
 #include <fstream>
 #include <iostream>
