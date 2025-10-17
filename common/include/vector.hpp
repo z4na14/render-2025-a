@@ -15,6 +15,9 @@ namespace render {
     // Función que devuelve el vector normalizado
     [[nodiscard]] vector normalize() const;
 
+    // Función que devuelve el vector multiplicado por -1
+    [[nodiscard]] vector invert() const;
+
     // Función que devuelve la suma de dos vectores
     [[nodiscard]] vector operator+(vector const & other) const;
 
@@ -23,6 +26,9 @@ namespace render {
 
     // Función que devuelve el resultado de multiplicar las coordenadas del vector por un escalar
     [[nodiscard]] vector scalar_multiply(double scalar) const;
+
+    // Función que devuelve el resultado de dividir las coordenadas del vector entre un escalar
+    [[nodiscard]] vector scalar_division(double scalar) const;
 
     // Función que devuelve el producto escalar de dos vectores
     [[nodiscard]] double scalar_product(vector const & other) const;
