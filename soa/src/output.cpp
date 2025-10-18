@@ -1,0 +1,28 @@
+#include <cstddef>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+#include "color_soa.hpp"
+#include "logging.hpp"
+#include "output_soa.hpp"
+
+namespace render {
+
+  void write_color(color_storage const & image, std::string const & path, int width, int height) {
+    std::ofstream file(path);  // Open file for writing (RAII will close it)
+    if (!file) {
+      util::log(std::cerr, "Error: File could not be opened");
+      throw std::runtime_error("File could not be opened");
+    }
+
+    file << "P3\n" << width << ' ' << height << "\n255\n";  // Encabezado del archivo PPM
+
+    std::size_t const n = image.r.size();
+    for (std::size_t i = 0; i < n; ++i) {
+      file << image.r[i] << ' ' << image.g[i] << ' ' << image.b[i] << '\n';
+    }
+  }
+
+}  // namespace render

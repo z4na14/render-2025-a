@@ -9,8 +9,8 @@
 #include "config.hpp"
 #include "logging.hpp"
 
-
 namespace {
+
   // FUNCIONES AUXILIARES
   // trim elimina espacios y tabs al principio de una linea. Devuelve el string sin nada de esto
   std::string trim(std::string const & s) {
@@ -120,8 +120,7 @@ namespace {
     }
     check_extra_data(key, tokens, 3, orig);
     double x = NAN, y = NAN, z = NAN;
-    if (!parse_double(tokens[0], x) or !parse_double(tokens[1], y) or !parse_double(tokens[2], z))
-    {
+    if (!parse_double(tokens[0], x) or !parse_double(tokens[1], y) or !parse_double(tokens[2], z)) {
       util::log(std::cerr, "Error: Invalid vector format for key: [" + key + "]");
       throw std::runtime_error("Invalid vector parameter");
     }
@@ -212,8 +211,7 @@ namespace {
     }
     check_extra_data(key, tokens, 3, orig);
     double r = NAN, g = NAN, b = NAN;
-    if (!parse_double(tokens[0], r) or !parse_double(tokens[1], g) or !parse_double(tokens[2], b))
-    {
+    if (!parse_double(tokens[0], r) or !parse_double(tokens[1], g) or !parse_double(tokens[2], b)) {
       util::log(std::cerr, "Error: Invalid numeric values for key: [" + key + "]");
       throw std::runtime_error("Invalid background color parameter");
     }
@@ -231,7 +229,7 @@ namespace {
   // FUNCIÓN PARA PROCESAR CADA LINEA
 
   void process_line(std::string const & line_in, parse::config & cfg) {
-    const std::string line = trim(line_in);
+    std::string const line = trim(line_in);
     std::istringstream iss(line);
     std::string key;
     if (line.empty() or !(iss >> key)) {
@@ -271,7 +269,8 @@ namespace {
       throw std::runtime_error("Unknown parse::configuration key");
     }
   }
-}
+
+}  // namespace
 
 namespace parse {
 

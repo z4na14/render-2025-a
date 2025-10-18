@@ -3,13 +3,12 @@
 
 #include <vector>
 
+#include "pov.hpp"
 #include "scenario.hpp"
-
 
 namespace render {
 
   struct color_storage {
-    int x, y, z;
     int r, g, b;
   };
 
