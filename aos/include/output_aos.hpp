@@ -7,7 +7,8 @@
 
 namespace render {
 
-  void output_image(std::vector<color_storage> const & storage, std::string const & path);
+  void write_color(std::vector<color_storage> const & image, std::string const & path, int width,
+                   int height);
 
 }
 #endif
