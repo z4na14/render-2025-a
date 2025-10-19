@@ -26,7 +26,7 @@ namespace objects {
         throw std::invalid_argument("cylinder::cylinder: All params must be positive");
       }
 
-    };
+    }
 
   };
 

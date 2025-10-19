@@ -11,9 +11,9 @@ namespace parse {
     std::string type;
     std::vector<double> parameters;
 
-    material() { parameters.reserve(4); }  // Default constructor
+    material(): type{"mate"} { parameters.reserve(4); }  // Default constructor
 
-    material(std::string type) : type{std::move(type)} { parameters.reserve(4); }
+    material(std::string type_d) : type{std::move(type_d)} { parameters.reserve(4); }
   };
 
 }

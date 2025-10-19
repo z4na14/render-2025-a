@@ -26,7 +26,7 @@ namespace {
 
   // Esta función devuelve el número de parametros esperados para los componentes
   int expected_param(std::string const & name) {
-    auto found = parameters.find(name);
+    const auto found = parameters.find(name);
     return found->second;
   }
 
@@ -107,7 +107,7 @@ namespace {
       objects::sphere obj = parse_sphere(stream, err);
       std::string mat_name;  // mat_name = nombre del material
       stream >> mat_name;
-      auto search = scene_ctx.materials.find(mat_name);
+      const auto search = scene_ctx.materials.find(mat_name);
 
       if (search == scene_ctx.materials.end()) {  // Comprueba si existe el material
         util::log(std::cerr, std::format("Error: Material not found [{}]\n{}", mat_name, err));

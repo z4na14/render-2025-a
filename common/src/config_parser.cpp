@@ -5,6 +5,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <vector>
+#include <string>
 
 #include "config.hpp"
 #include "logging.hpp"
@@ -15,11 +16,11 @@ namespace {
   // trim elimina espacios y tabs al principio de una linea. Devuelve el string sin nada de esto
   std::string trim(std::string const & s) {
     size_t a = 0;
-    while (a < s.size() and (std::isspace(static_cast<unsigned char>(s[a])) != 0)) {
+    while (a < s.size() and std::isspace(static_cast<unsigned char>(s[a])) != 0) {
       ++a;
     }
     size_t b = s.size();
-    while (b > a and (std::isspace(static_cast<unsigned char>(s[b - 1])) != 0)) {
+    while (b > a and std::isspace(static_cast<unsigned char>(s[b - 1])) != 0) {
       --b;
     }
     return s.substr(a, b - a);
@@ -35,7 +36,7 @@ namespace {
 
   // parse_u64 convierte el texto de un token en un unsigned de 64 bits y lo guarda en out
   // Devuelve true si no hubo errores y llegó al final del token
-  bool parse_u64(std::string const & tok, std::uint64_t & out) {
+  bool parse_u64(std::string const & tok, unsigned long & out) {
     std::istringstream iss(tok);
     iss >> std::noskipws >> out;
     return !iss.fail() and iss.eof();
@@ -51,7 +52,7 @@ namespace {
 
   // Comprueba si hay datos extra en una linea
   void check_extra_data(std::string const & key, std::vector<std::string> const & tokens,
-                        size_t n_expected, std::string const & orig) {
+                        size_t const n_expected, std::string const & orig) {
     if (tokens.size() > n_expected) {
       std::ostringstream oss;
       oss << "Error: Extra data after parse::configuration value for key: [" << key << "]\nLine: \""
@@ -190,7 +191,7 @@ namespace {
       throw std::runtime_error("Invalid rng_seed parameter");
     }
     check_extra_data(key, tokens, 1, orig);
-    std::uint64_t s = 0;
+    unsigned long s = 0;
     if (!parse_u64(tokens[0], s) or s == 0) {
       util::log(std::cerr, "Error: Invalid numeric value for key: [" + key + "]");
       throw std::runtime_error("Invalid rng_seed parameter");
@@ -275,14 +276,14 @@ namespace {
 namespace parse {
 
   // FUNCIÓN PRINCIPAL
-  config config_file(std::string const & filename) {
+  config parse_config_file(std::string const & filename) {
     std::ifstream ifs(filename);
     if (!ifs) {
       util::log(std::cerr, "Error: Cannot open parse::configuration file: " + filename);
       throw std::runtime_error("Cannot open parse::configuration file");
     }
 
-    parse::config cfg;
+    config cfg;
     std::string line;
 
     while (std::getline(ifs, line)) {

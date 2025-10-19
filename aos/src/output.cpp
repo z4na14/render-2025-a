@@ -11,8 +11,8 @@
 
 namespace render {
 
-  void write_color(std::vector<color_storage> const & image, std::string const & path, int width,
-                   int height) {
+  void write_color(std::vector<color_storage> const & image, std::string const & path, int const width,
+                   int const height) {
     std::ofstream file(path);  // Abrir el archivo para escritura
     if (!file) {
       util::log(std::cerr, "Error: File could not be opened");

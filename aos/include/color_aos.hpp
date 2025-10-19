@@ -12,10 +12,11 @@ namespace render {
     int r, g, b;
   };
 
-  std::vector<color_storage> vector_aos;
+  extern std::vector<color_storage> vector_aos;
 
-  void save_color(color_storage const & new_color);
-  void calculate_colors(pov const & pov, parse::scene_context const & scene);
+  void calculate_colors(pov const & pov,
+                        parse::scene_context const & scene,
+                        parse::config const & cfg);
 
 }  // namespace render
 #endif
