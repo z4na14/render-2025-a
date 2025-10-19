@@ -1,44 +1,54 @@
 #ifndef RENDER_VECTOR_HPP
 #define RENDER_VECTOR_HPP
 
-#include <vector>
-
+#include <array>
 
 namespace render {
 
   class vector {
   public:
-    vector(const double cx, const double cy, const double cz) : x{cx}, y{cy}, z{cz} {}
+    vector(double const cx, double const cy, double const cz) : x{cx}, y{cy}, z{cz} { }
 
-    //Función que devuelve la magnitud del vector
+    // Función que devuelve la magnitud del vector
     [[nodiscard]] double magnitude() const;
 
-    //Función que devuelve el vector normalizado
+    // Función que devuelve el vector normalizado
     [[nodiscard]] vector normalize() const;
 
-    //Función que devuelve la suma de dos vectores
-    [[nodiscard]] vector operator+(const vector& other) const;
+    // Función que devuelve el vector multiplicado por -1
+    [[nodiscard]] vector invert() const;
 
-    //Función que devuelve la resta de dos vectores
-    [[nodiscard]] vector operator-(const vector& other) const;
+    // Función que devuelve la suma de dos vectores
+    [[nodiscard]] vector operator+(vector const & other) const;
 
-    //Función que devuelve el resultado de multiplicar las coordenadas del vector por un escalar
+    // Función que devuelve la resta de dos vectores
+    [[nodiscard]] vector operator-(vector const & other) const;
+
+    // Función que devuelve el resultado de multiplicar las coordenadas del vector por un escalar
     [[nodiscard]] vector scalar_multiply(double scalar) const;
 
-    //Función que devuelve el producto escalar de dos vectores
-    [[nodiscard]] double scalar_product(const vector& other) const;
+    // Función que devuelve el resultado de dividir las coordenadas del vector entre un escalar
+    [[nodiscard]] vector scalar_division(double scalar) const;
 
-    //Función que devuelve el producto vectorial de dos vectores
-    [[nodiscard]] vector cross_product(const vector& other) const;
+    // Función que devuelve el producto escalar de dos vectores
+    [[nodiscard]] double scalar_product(vector const & other) const;
 
-    //Función que devuelve en un vector las coordenadas
+    // Función que devuelve el producto vectorial de dos vectores
+    [[nodiscard]] vector cross_product(vector const & other) const;
+
+    // Función que devuelve en un vector las coordenadas
     [[nodiscard]] std::array<double, 3> get_coordinates() const;
-
 
   private:
     double x, y, z;
   };
 
 }  // namespace render
+
+namespace util {
+
+  double get_radians(double degrees);
+
+}
 
 #endif

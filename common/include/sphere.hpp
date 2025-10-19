@@ -3,7 +3,7 @@
 
 #include <stdexcept>
 
-#include "shapes/shape.hpp"
+#include "shape.hpp"
 
 
 namespace objects {

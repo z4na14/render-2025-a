@@ -1,4 +1,4 @@
-#include "shapes/sphere.hpp"
+#include "sphere.hpp"
 
 
 namespace objects {

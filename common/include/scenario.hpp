@@ -5,8 +5,8 @@
 #include <unordered_map>
 #include <vector>
 
-#include "shapes/cylinder.hpp"
-#include "shapes/sphere.hpp"
+#include "cylinder.hpp"
+#include "sphere.hpp"
 
 namespace parse {
 

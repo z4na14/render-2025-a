@@ -1,8 +1,11 @@
 #ifndef CONFIG_HPP
 #define CONFIG_HPP
 
-#include "vector.hpp"
 #include <cstdint>
+#include <string>
+
+#include "vector.hpp"
+
 
 namespace parse {
 

@@ -1,7 +1,4 @@
-#include "logging.hpp"
-#include "scenario.hpp"
-#include "shapes/cylinder.hpp"
-#include "shapes/sphere.hpp"
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -9,6 +6,11 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+#include "cylinder.hpp"
+#include "logging.hpp"
+#include "scenario.hpp"
+#include "sphere.hpp"
 
 // TODO cambiar errores y logging.hpp
 std::unordered_map<std::string, int> const parameters = {

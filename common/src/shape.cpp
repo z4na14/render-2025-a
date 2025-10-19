@@ -1,7 +1,7 @@
 #include <iostream>
 #include <format>
 
-#include "shapes/shape.hpp"
+#include "shape.hpp"
 #include "logging.hpp"
 
 
