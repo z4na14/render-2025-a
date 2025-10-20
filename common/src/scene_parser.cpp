@@ -12,7 +12,7 @@
 #include "scenario.hpp"
 #include "sphere.hpp"
 
-// TODO cambiar errores y logging.hpp
+
 std::unordered_map<std::string, int> const parameters = {
   // Unordered map con el número total de argumentos esperados
   {     "metal", 6},

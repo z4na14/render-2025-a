@@ -3,6 +3,7 @@
 
 #include "vector.hpp"
 
+
 namespace render {
 
   // Funcion para calcular la magnitud de un vector

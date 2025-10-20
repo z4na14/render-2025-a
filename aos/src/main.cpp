@@ -11,6 +11,7 @@
 #include "scenario.hpp"
 #include "color_aos.hpp"
 
+
 int main(int const argc, char const * argv[]) {
   if (argc != 4) {
     util::log(

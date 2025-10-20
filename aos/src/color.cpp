@@ -1,6 +1,8 @@
 #include <iostream>
 #include <vector>
 #include <array>
+#include <gsl/gsl>
+#include <format>
 
 #include "color_aos.hpp"
 #include "config.hpp"
@@ -11,18 +13,19 @@
 #include "sphere.hpp"
 #include "vector.hpp"
 
+
 int constexpr GRAD_NORM_VAL = 1000;
 
 namespace {
 
   // Precalculate gradient values to avoid calculating multiple times
-  std::array<render::vector, GRAD_NORM_VAL * 2 + 2> background_gradient {};
+  std::array<render::vector, GRAD_NORM_VAL * 2 + 1> background_gradient {};
   void precalculate_background_gradient(parse::config const & cfg) {
-    for (int i = -GRAD_NORM_VAL; i <= GRAD_NORM_VAL; ++i) {
-      double promedio = (i/1000 + 1) / 2;
-      // TODO: Esta mierda está mal casteada, pero me quiero ir a dormir :D
-      // O me echo un lolete, lo que el cuerpo me pida
-      background_gradient.at(std::abs(i+1000)) =
+    for (size_t i = 0; i < GRAD_NORM_VAL * 2 + 1; ++i) {
+      const int d_y = gsl::narrow_cast<int>(i) - 1000;
+      double promedio = (d_y/1000 + 1) / 2;
+
+      background_gradient.at(i) =
           cfg.background_dark_color.scalar_multiply(1 - promedio) +
           cfg.background_light_color.scalar_multiply(promedio);
     }
@@ -38,6 +41,8 @@ namespace render {
                         parse::config const & cfg) {
     precalculate_background_gradient(cfg);
     vector_aos.push_back(color_storage{255, 255, 255});
+    util::log(std::cout, std::format("{}", pov.tamanio_imagen.at(0)));
+    util::log(std::cout, std::format("{}", scene.spheres.at(0).id));
   }
 
 }  // namespace render

@@ -3,6 +3,9 @@
 #include <string>
 #include <iostream>
 
+#include "logging.hpp"
+
+
 namespace util {
 
   // Función de apoyo para imprimir el tiempo actual
