@@ -4,7 +4,6 @@
 #include <random>
 
 #include "config.hpp"
-#include "scenario.hpp"
 #include "vector.hpp"
 
 
@@ -16,8 +15,7 @@ namespace render {
     vector norte;     // Vector n que representa el vector norte de la visión
     double angulo;    // Ángulo del campo de visión (GRADOS). Requiere ser cambiado a radianes
 
-    std::array<double, 2> tamanio_ventana{
-      c_anchura_ventana(), c_altura_ventana()};  // Tamaño de la ventana en unidades (w x h)
+    std::array<double, 2> tamanio_ventana;  // Tamaño de la ventana en unidades (w x h)
 
     vector vector_focal;
     double distancia_focal;
@@ -40,11 +38,11 @@ namespace render {
     [[nodiscard]] inline vector c_desplazamiento_x() const;  // Función que devuelve el vector de desplazamiento horizontal
     [[nodiscard]] inline vector c_desplazamiento_y() const;  // Función que devuelve el vector de desplazamiento vertical
 
-    void origen_ventana();  // Calcular y almacenar en la variable pública las coordenadas del punto
-                            // de origen
+    inline void c_origen_ventana();  // Calcular y almacenar en la variable pública las coordenadas del punto
+                                     // de origen
 
   public:
-    pov(parse::config const & cfg, parse::scene_context const & scene);             // Constructor de la clase del punto de vista
+    explicit pov(parse::config const & cfg);             // Constructor de la clase del punto de vista
     std::array<int, 2> tamanio_imagen;  // Tamaño de la ventana en pixeles (w x h)
 
     std::mt19937_64 semilla;       // Semilla usada para generar números aleatorios

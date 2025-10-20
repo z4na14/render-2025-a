@@ -1,21 +1,25 @@
 #include <array>
 #include <cmath>
+#include <numbers>
 
 #include "pov.hpp"
 #include "config.hpp"
-#include "scenario.hpp"
+
+double constexpr PI = std::numbers::pi;
 
 
 namespace render {
 
-  pov::pov(parse::config const & cfg, parse::scene_context const & scene) :
+  pov::pov(parse::config const & cfg) :
           posicion{cfg.camera_position},
           destino{cfg.camera_target},
           norte{cfg.camera_north},
-          angulo{cfg.field_of_view * M_PI / 180},
+          angulo{cfg.field_of_view * PI / 180},
           tamanio_imagen{cfg.image_width,
                         (cfg.image_width * cfg.aspect_length / cfg.aspect_width)},
           semilla{cfg.ray_rng_seed} {
+
+    tamanio_ventana = {c_anchura_ventana(), c_altura_ventana()};
 
     vector_focal = c_vector_focal();
     distancia_focal = c_distancia_focal();
@@ -24,6 +28,8 @@ namespace render {
     director_v = c_director_v();
     vector_ph = c_vector_h();
     vector_pv = c_vector_v();
+
+    c_origen_ventana();
   }
 
   double pov::c_altura_px() const {
@@ -86,7 +92,7 @@ namespace render {
     return vertical.scalar_division(tamanio_imagen[1]);
   }
 
-  void pov::origen_ventana() {
+  void pov::c_origen_ventana() {
     const vector suma_vectores        = c_vector_h() + c_vector_v();
     const vector suma_desplazamientos = c_desplazamiento_x() + c_desplazamiento_y();
     origen                      = posicion -

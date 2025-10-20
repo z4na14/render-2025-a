@@ -28,7 +28,7 @@ int main(int const argc, char const * argv[]) {
   parse::config const cfg          = parse::parse_config_file(args.at(1));
   parse::scene_context const scene = parse::parse_scenario(args.at(2));
 
-  const render::pov pov{cfg, scene};  // POV: Le sabes al POV
+  const render::pov pov{cfg};  // POV: Le sabes al POV
   render::calculate_colors(pov, scene, cfg);
 
   // TODO: Por aqui hay weas que no se pasan por referencia constante

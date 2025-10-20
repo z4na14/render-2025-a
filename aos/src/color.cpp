@@ -21,7 +21,9 @@ namespace {
   // Precalculate gradient values to avoid calculating multiple times
   std::array<render::vector, GRAD_NORM_VAL * 2 + 1> background_gradient {};
   void precalculate_background_gradient(parse::config const & cfg) {
-    for (size_t i = 0; i < GRAD_NORM_VAL * 2 + 1; ++i) {
+    size_t iter_max_val = std::static_cast<size_t>(GRAD_NORM_VAL * 2 + 1);
+
+    for (size_t i = 0; i < ; ++i) {
       const int d_y = gsl::narrow_cast<int>(i) - 1000;
       double promedio = (d_y/1000 + 1) / 2;
 
