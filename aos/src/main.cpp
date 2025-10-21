@@ -9,7 +9,7 @@
 #include "output_aos.hpp"
 #include "pov.hpp"
 #include "scenario.hpp"
-#include "color_aos.hpp"
+#include "ray_trace.hpp"
 
 
 int main(int const argc, char const * argv[]) {
@@ -31,7 +31,6 @@ int main(int const argc, char const * argv[]) {
   const render::pov pov{cfg};  // POV: Le sabes al POV
   render::calculate_colors(pov, scene, cfg);
 
-  // TODO: Por aqui hay weas que no se pasan por referencia constante
   render::write_color(render::vector_aos, args.at(3),
     pov.tamanio_imagen.at(0), pov.tamanio_imagen.at(1));
 }

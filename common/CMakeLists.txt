@@ -10,6 +10,7 @@ target_sources(common
         src/sphere.cpp
         src/shape.cpp
         src/pov.cpp
+        src/ray_trace.cpp
 )
 
 target_compile_definitions(common

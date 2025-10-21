@@ -8,6 +8,7 @@
 #include "logging.hpp"
 #include "output_soa.hpp"
 
+
 namespace render {
 
   void write_color(color_storage const & image, std::string const & path, int width, int height) {
