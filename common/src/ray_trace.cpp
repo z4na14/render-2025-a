@@ -36,6 +36,8 @@ namespace {
 
 namespace render {
 
+  // new (no estamos usando punteros tranquilo :D)
+
   void calculate_colors(pov const & pov, parse::scene_context const & scene, parse::config const & cfg){
     precalculate_background_gradient(cfg);
     util::log(std::cout, std::format("{}", pov.tamanio_imagen.at(0)));
