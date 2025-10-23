@@ -9,7 +9,7 @@
 
 namespace render {
 
-  class pov {
+  struct pov {
     vector posicion;  // Punto P que representa el punto de vista
     vector destino;   // Punto D que representa el punto de destino de la visión
     vector norte;     // Vector n que representa el vector norte de la visión
@@ -41,7 +41,6 @@ namespace render {
     inline void c_origen_ventana();  // Calcular y almacenar en la variable pública las coordenadas del punto
                                      // de origen
 
-  public:
     explicit pov(parse::config const & cfg);             // Constructor de la clase del punto de vista
     std::array<int, 2> tamanio_imagen;  // Tamaño de la ventana en pixeles (w x h)
 

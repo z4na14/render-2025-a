@@ -52,9 +52,4 @@ namespace render {
     return vector{y * other.z - z * other.y, z * other.x - x * other.z, x * other.y - y * other.x};
   }
 
-  // Funcion que devuelve las coordenadas del vector
-  std::array<double, 3> vector::get_coordinates() const {
-    return {x, y, z};
-  }
-
 }  // namespace render

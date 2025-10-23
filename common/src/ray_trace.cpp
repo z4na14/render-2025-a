@@ -32,6 +32,16 @@ namespace {
           cfg.background_light_color.scalar_multiply(promedio);
     }
   }
+
+  /*
+  [[nodiscard]] double normalize_background_var(const double dy) {
+    return (dy + 1) * GRAD_NORM_VAL;
+  }
+  */
+
+  [[nodiscard]] int normalize_color(const double color) {
+    return gsl::narrow_cast<int>(color * 255);
+  }
 }
 
 namespace render {
@@ -40,9 +50,27 @@ namespace render {
 
   void calculate_colors(pov const & pov, parse::scene_context const & scene, parse::config const & cfg){
     precalculate_background_gradient(cfg);
-    util::log(std::cout, std::format("{}", pov.tamanio_imagen.at(0)));
-    util::log(std::cout, std::format("{}", scene.spheres.at(0).id));
-    save_color(0, 0, 0);
+
+    // Diferenciales de movimiento para traversar por la ventana
+    const double dx = pov.tamanio_ventana[0] / pov.tamanio_imagen[0];
+    const double dy = pov.tamanio_ventana[1] / pov.tamanio_imagen[1];;
+
+    util::log(std::cout, std::format("{}", scene.cylinders.capacity()));
+    util::log(std::cout, std::format("{}", scene.spheres.capacity()));
+
+    util::log(std::cout, std::format("dx: {}", dx));
+    util::log(std::cout, std::format("dy: {}", dy));
+
+    for (int i = 0; i < pov.tamanio_imagen.at(1); ++i) {
+      for (int j = 0; j < pov.tamanio_imagen.at(0); ++j) {
+
+        const int r = normalize_color(background_gradient[0].x);
+        const int g = normalize_color(background_gradient[0].y);
+        const int b = normalize_color(background_gradient[0].z);
+
+        save_color(r, g, b);
+      }
+    }
   }
 
 }
