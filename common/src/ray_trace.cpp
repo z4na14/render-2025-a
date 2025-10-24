@@ -21,6 +21,7 @@ namespace {
   // Precalculate gradient values to avoid calculating multiple times
   std::array<render::vector, GRAD_NORM_VAL * 2 + 1> background_gradient {};
   void precalculate_background_gradient(parse::config const & cfg) {
+
     constexpr size_t iter_max_val = GRAD_NORM_VAL * 2 + 1;
 
     for (size_t i = 0; i < iter_max_val; ++i) {
@@ -33,11 +34,9 @@ namespace {
     }
   }
 
-  /*
   [[nodiscard]] double normalize_background_var(const double dy) {
     return (dy + 1) * GRAD_NORM_VAL;
   }
-  */
 
   [[nodiscard]] int normalize_color(const double color) {
     return gsl::narrow_cast<int>(color * 255);
@@ -64,9 +63,17 @@ namespace render {
     for (int i = 0; i < pov.tamanio_imagen.at(1); ++i) {
       for (int j = 0; j < pov.tamanio_imagen.at(0); ++j) {
 
-        const int r = normalize_color(background_gradient[0].x);
-        const int g = normalize_color(background_gradient[0].y);
-        const int b = normalize_color(background_gradient[0].z);
+        const vector curr_position = pov.origen +
+                                     pov.vector_ph.scalar_multiply(j) +
+                                     pov.vector_pv.scalar_multiply(i);
+
+        const auto y_grad = static_cast<size_t>(normalize_background_var(
+          curr_position.y < 0 ? curr_position.y/curr_position.magnitude() + pov.norte.y/pov.norte.magnitude() :
+                                curr_position.y/curr_position.magnitude() - pov.norte.y/pov.norte.magnitude()));
+
+        const int r = normalize_color(background_gradient.at(y_grad).x);
+        const int g = normalize_color(background_gradient.at(y_grad).y);
+        const int b = normalize_color(background_gradient.at(y_grad).z);
 
         save_color(r, g, b);
       }
