@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <vector>
 #include <string>
+#include <cstddef>
 
 #include "config.hpp"
 #include "logging.hpp"

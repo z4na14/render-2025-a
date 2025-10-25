@@ -3,6 +3,7 @@
 #include <array>
 #include <gsl/gsl>
 #include <format>
+#include <cstddef>
 
 #include "config.hpp"
 #include "cylinder.hpp"

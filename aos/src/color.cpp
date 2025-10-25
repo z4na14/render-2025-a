@@ -1,8 +1,4 @@
-#include <iostream>
 #include <vector>
-#include <array>
-#include <gsl/gsl>
-#include <format>
 
 #include "color_aos.hpp"
 #include "ray_trace.hpp"

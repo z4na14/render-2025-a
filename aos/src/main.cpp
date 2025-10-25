@@ -10,6 +10,7 @@
 #include "pov.hpp"
 #include "scenario.hpp"
 #include "ray_trace.hpp"
+#include "color_aos.hpp"
 
 
 int main(int const argc, char const * argv[]) {
