@@ -19,8 +19,8 @@ namespace objects {
     sphere(const double dx, const double dy, const double dz, const double dr):
        shape{dx, dy, dz}, r(dr), id(sphere_count++) {
 
-      if (dx < 0 or dy < 0 or dz < 0 or r < 0) {
-        throw std::invalid_argument("sphere::sphere: All params must be positive");
+      if (r < 0) {
+        throw std::invalid_argument("sphere::sphere: Radius must be positive");
       }
 
     }

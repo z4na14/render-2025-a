@@ -22,8 +22,8 @@ namespace objects {
         shape{dx, dy, dz}, r{dr}, id(cylinder_count++),
         direction{render::vector{1, 0, 0}} {
 
-      if (dx < 0 or dy < 0 or dz < 0 or dr < 0) {
-        throw std::invalid_argument("cylinder::cylinder: All params must be positive");
+      if (dr < 0) {
+        throw std::invalid_argument("cylinder::cylinder: Radius must be positive");
       }
 
     }

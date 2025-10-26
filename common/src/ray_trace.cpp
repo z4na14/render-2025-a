@@ -13,6 +13,7 @@
 #include "sphere.hpp"
 #include "vector.hpp"
 #include "ray_trace.hpp"
+#include "scenario.hpp"
 
 
 int constexpr GRAD_NORM_VAL = 1000;
@@ -30,53 +31,60 @@ namespace {
       const double promedio = (d_y/GRAD_NORM_VAL + 1) / 2;
 
       background_gradient.at(i) =
-          cfg.background_light_color.scalar_multiply(1 - promedio) +
-          cfg.background_dark_color.scalar_multiply(promedio);
+          cfg.background_dark_color.scalar_multiply(1 - promedio) +
+          cfg.background_light_color.scalar_multiply(promedio);
     }
   }
 
-  [[nodiscard]] double normalize_background_var(const double dy) {
-    return (dy + 1) * GRAD_NORM_VAL;
+  [[nodiscard]] render::vector get_background_var(const double dir_y) {
+    const size_t y_grad = static_cast<size_t>((dir_y + 1) * GRAD_NORM_VAL);
+    return background_gradient.at(y_grad);
   }
 
-  [[nodiscard]] int normalize_color(const double color) {
-    return gsl::narrow_cast<int>(color * 255);
-  }
+  /*
+  [[nodiscard]] double get_borderline(parse::scene_context const & scene) {
+    // Función para calcular cual es el punto más profundo de la escena
+    return 0.0;
+  }*/
 }
 
 namespace render {
 
   // new (no estamos usando punteros tranquilo :D)
 
-  void calculate_colors(pov const & pov, parse::scene_context const & scene, parse::config const & cfg){
+  void calculate_colors(pov const & pov, parse::config const & cfg/*, parse::scene_context & scene*/) {
+    // Precalcular gradiente de fondo (inverso o no, según tu versión de precalculate_background_gradient)
     precalculate_background_gradient(cfg);
 
-    // Diferenciales de movimiento para traversar por la ventana
-    const double dx = pov.tamanio_ventana[0] / pov.tamanio_imagen[0];
-    const double dy = pov.tamanio_ventana[1] / pov.tamanio_imagen[1];;
+    // Precalculamos la posicion mas profunda de los elementos, y computar hasta esa posicion
+    //const double borderline = get_borderline(scene);
 
-    util::log(std::cout, std::format("{}", scene.cylinders.capacity()));
-    util::log(std::cout, std::format("{}", scene.spheres.capacity()));
+    const double dx = pov.tamanio_ventana[0] / pov.tamanio_imagen[0];
+    const double dy = pov.tamanio_ventana[1] / pov.tamanio_imagen[1];
 
     util::log(std::cout, std::format("dx: {}", dx));
     util::log(std::cout, std::format("dy: {}", dy));
 
+
+    const vector north_unit = pov.norte.normalize();
+
+    // Recorremos cada píxel
     for (int i = 0; i < pov.tamanio_imagen.at(1); ++i) {
       for (int j = 0; j < pov.tamanio_imagen.at(0); ++j) {
 
-        const vector curr_position = pov.origen +
-                                     pov.vector_ph.scalar_multiply(j) +
-                                     pov.vector_pv.scalar_multiply(i);
+        // Posición actual del píxel en la ventana de proyección
+        const vector curr_position =
+            pov.origen +
+            pov.vector_ph.scalar_multiply(j) +
+            pov.vector_pv.scalar_multiply(i);
 
-        const auto y_grad = static_cast<size_t>(normalize_background_var(
-          curr_position.y < 0 ? curr_position.y/curr_position.magnitude() + pov.norte.y/pov.norte.magnitude() :
-                                curr_position.y/curr_position.magnitude() - pov.norte.y/pov.norte.magnitude()));
+        // Vector unitario de dirección del rayo (desde la cámara hacia el píxel)
+        const vector ray_dir = (curr_position - pov.posicion).normalize();
 
-        const int r = normalize_color(background_gradient.at(y_grad).x);
-        const int g = normalize_color(background_gradient.at(y_grad).y);
-        const int b = normalize_color(background_gradient.at(y_grad).z);
+        // Sacar el color base del fondo
+        const vector base_color = get_background_var(ray_dir.scalar_product(north_unit));
 
-        save_color(r, g, b);
+        save_color(base_color.x, base_color.y, base_color.z, cfg.inv_gamma);
       }
     }
   }

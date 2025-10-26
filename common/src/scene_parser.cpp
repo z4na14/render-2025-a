@@ -87,7 +87,7 @@ namespace {
     double az{0};
     double r{0};
 
-    stream >> x >> y >> z >> ax >> ay >> az >> r;
+    stream >> x >> y >> z >> r >> ax >> ay >> az;
     objects::cylinder obj{x, y, z, r};
     obj.direction = render::vector{ax, ay, az};
 

@@ -8,11 +8,11 @@
 
 namespace render {
 
-  void calculate_colors(render::pov const & pov,
-                        parse::scene_context const & scene,
-                        parse::config const & cfg);
+  void calculate_colors(pov const & pov,
+                        parse::config const & cfg/*,
+                        parse::scene_context const & scene*/);
 
-  void save_color(int r, int g, int b);
+  void save_color(double r, double g, double b, double inv_gamma);
 
 }
 
