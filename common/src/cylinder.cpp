@@ -8,13 +8,11 @@
 
 namespace {
 
-  double assign_ray(render::ray ray, double min_distance, double distance,
-                    objects::cylinder const & cylinder) {
-    min_distance     = distance;
+  void assign_ray(render::ray & ray, double distance, render::vector normal) {
+    ray.distance     = distance;
     ray.origin       = ray.at(distance);
-    ray.direction    = cylinder.direction.scalar_multiply(-1);
+    ray.normal       = normal;
     ray.intersection = true;
-    return min_distance;
   }
 
 }  // namespace
@@ -60,9 +58,6 @@ namespace objects {
 
   // Calcula la intersección de las bases del cilindro, configura el próximo rayo si sale de aqui
   void cylinder::cylinder_bases(std::vector<cylinder> const & cylinders, render::ray & ray) {
-    double min_distance = 1e8;  // La distancia inicial será 10^8
-    render::vector const closest_point;
-    render::vector const closest_normal;
     for (cylinder const & cylinder : cylinders) {  // Calcula intersección para cada cilindro
       // Calcula los puntos que definen las bases
       render::vector const upper_base     = cylinder.cylinder_upper_base();
@@ -76,19 +71,20 @@ namespace objects {
       if (std::abs(upper_den) > MIN_DENOM) {
         double const distance_upper = ray_upper_base.scalar_product(ray.direction) / upper_den;
         if (distance_upper > 0 and
-            distance_upper < min_distance and
-            (upper_base - ray.at(distance_upper)).magnitude() <= cylinder.r)
+            distance_upper < ray.distance and
+            (upper_base - ray.at(distance_upper)).magnitude() <=
+                cylinder.r)  // Comprobación si la intersección es en el radio
         {
-          min_distance = assign_ray(ray, min_distance, distance_upper, cylinder);
+          assign_ray(ray, distance_upper, cylinder.direction);
         }
       }
       if (std::abs(lower_den) > MIN_DENOM) {
         double const distance_lower = ray_lower_base.scalar_product(ray.direction) / lower_den;
         if (distance_lower > 0 and
-            distance_lower < min_distance and
+            distance_lower < ray.distance and
             (lower_base - ray.at(distance_lower)).magnitude() <= cylinder.r)
         {
-          min_distance = assign_ray(ray, min_distance, distance_lower, cylinder);
+          assign_ray(ray, distance_lower, cylinder.direction.scalar_multiply(-1));
         }
       }
     }

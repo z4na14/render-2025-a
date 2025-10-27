@@ -15,6 +15,9 @@
 #include "sphere.hpp"
 #include "vector.hpp"
 
+// TODO: Cuando se crea el rayo que se cree con un valor de distancia alta para comparaciones(o
+// ponerle un constructor por default)
+
 int constexpr GRAD_NORM_VAL = 1'000;
 
 namespace {
@@ -46,7 +49,8 @@ namespace {
 
 namespace render {
 
-  void calculate_colors(pov const & pov_data, parse::config const & cfg, parse::scene_context scene) {
+  void calculate_colors(pov const & pov_data, parse::config const & cfg,
+                        parse::scene_context scene) {
     precalculate_background_gradient(cfg);
 
     util::log(std::cout, std::format("Tamaño imagen (w x h): {} x {}", pov_data.tamanio_imagen[0],
