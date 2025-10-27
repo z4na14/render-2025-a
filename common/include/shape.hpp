@@ -20,18 +20,12 @@ namespace parse {
 
 namespace objects {
 
-  class shape {
-  protected:
-    double x, y, z;
+  struct shape {
+    render::vector coordinates;
 
-  public:
     parse::material material;
 
-    [[nodiscard]] render::vector return_coordinates() const { return render::vector{x, y, z}; }
-
-    shape(double const dx, double const dy, double const dz) : x(dx), y(dy), z(dz) { }
-
-    void print_coords();
+    shape(double const dx, double const dy, double const dz) : coordinates{dx, dy, dz} { }
   };
 
 }  // namespace objects

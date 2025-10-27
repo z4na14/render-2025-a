@@ -9,23 +9,20 @@
 double constexpr MIN_DENOM = 0.00000001;
 
 namespace objects {
-  struct cylinder : public shape {
-    double r;
-    int id;
 
+  struct cylinder : shape {
+    double r;
     render::vector direction;
 
-    [[nodiscard]] double get_radius() const { return r; }
-
     // Position that defines upper base
-    [[nodiscard]] render::vector cylinder_upper_base() {
-      double height = direction.magnitude();
+    [[nodiscard]] render::vector cylinder_upper_base() const {
+      const double height = direction.magnitude();
       return coordinates + direction.scalar_multiply(height / 2);
     }
 
     // Position that defines lower base
-    [[nodiscard]] render::vector cylinder_lower_base() {
-      double height = direction.magnitude();
+    [[nodiscard]] render::vector cylinder_lower_base() const {
+      const double height = direction.magnitude();
       return coordinates - direction.scalar_multiply(height / 2);
     }
 
@@ -37,13 +34,13 @@ namespace objects {
       }
     }
 
-    double cylinder_bases(std::vector<cylinder> const & cylinders, render::vector pixel_pos,
-                          render::vector ray_dir);
+    static double cylinder_bases(std::vector<cylinder> const & cylinders, render::vector const & pixel_pos,
+                          render::vector const & ray_dir);
 
-    double cylinder_curve(std::vector<cylinder> const & cylinders, render::vector pixel_pos,
-                          render::vector ray_dir);
+    static double cylinder_curve(std::vector<cylinder> const & cylinders, render::vector const & pixel_pos,
+                          render::vector const & ray_dir, render::vector const & ray_origin);
 
-    bool intersection_valid(std::vector<double> intersec, cylinder const & cyl);
+    static bool intersection_valid(render::vector const & intersec, cylinder const & cyl);
 
   };
 

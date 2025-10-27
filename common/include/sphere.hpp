@@ -9,11 +9,8 @@
 
 namespace objects {
 
-  class sphere : public shape {
+  struct sphere : shape {
     double r;
-
-  public:
-    [[nodiscard]] double get_radius() const { return r; }
 
     sphere(double const dx, double const dy, double const dz, double const dr)
         : shape{dx, dy, dz}, r{dr} {
@@ -22,20 +19,13 @@ namespace objects {
       }
     }
 
-    // Método para obtener el centro de la esfera
-    [[nodiscard]] render::vector get_center() const { return render::vector{x, y, z}; }
-
-    // Método para obtener el radio
-    [[nodiscard]] double get_radius() const { return r; }
-
     // Algoritmo de intersección rayo-esfera según sección 3.4.1
     [[nodiscard]] render::intersection intersect(render::ray const & ray,
                                                  double min_distance = 1e-3) const {
       render::intersection result;
 
       // rc = C - Or (vector del origen del rayo al centro de la esfera)
-      render::vector const center = get_center();
-      render::vector const rc     = center - ray.origin;
+      render::vector const rc = r - ray.origin;
 
       // Coeficientes de la ecuación de segundo grado
       // a = dr · dr
@@ -79,7 +69,7 @@ namespace objects {
       result.position = ray.at(lambda);
 
       // Vector normal: dn = (I - C) / r
-      render::vector const outward_normal = (result.position - center).scalar_division(r);
+      render::vector const outward_normal = (result.position - r).scalar_division(r);
 
       // Establecer el sentido de la normal
       result.set_face_normal(ray, outward_normal);

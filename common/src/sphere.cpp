@@ -1,6 +1,4 @@
-// TODO fix sphere calculations
-#include "sphere.hpp"
-
+#include "ray_trace.hpp"
 #include "sphere.hpp"
 
 namespace objects {

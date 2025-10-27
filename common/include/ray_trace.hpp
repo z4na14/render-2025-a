@@ -19,7 +19,7 @@ namespace render {
     ray(vector const & o, vector const & d) : origin{o}, direction{d} { }
 
     // Origin for the next ray
-    [[nodiscard]] vector at(double lambda) const {
+    [[nodiscard]] vector at(double const lambda) const {
       return origin + direction.scalar_multiply(lambda);
     }
   };

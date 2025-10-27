@@ -34,25 +34,19 @@ namespace {
 
   [[nodiscard]] render::vector get_background_color(double dir_y) {
     // Clamp dir_y al rango [-1, 1]
-    dir_y = std::max(dir_y, -1.0);
-    dir_y = std::min(dir_y, 1.0);
+    dir_y = std::clamp(dir_y, -1.0, 1.0);
 
-    // Convertir de [-1, 1] a [0, 2*GRAD_NORM_VAL]
-    double const idx    = (dir_y + 1.0) * GRAD_NORM_VAL;
-    size_t const y_grad = static_cast<size_t>(idx);
+    // Normalizar el vector a la posicion del array
+    size_t const y_grad = static_cast<size_t>((dir_y + 1.0) * GRAD_NORM_VAL);
 
-    // Asegurar que no nos salimos del array
-    size_t const safe_idx =
-        (y_grad >= background_gradient.size()) ? background_gradient.size() - 1 : y_grad;
-
-    return background_gradient.at(safe_idx);
+    return background_gradient.at(y_grad);
   }
 
 }  // namespace
 
 namespace render {
 
-  void calculate_colors(pov const & pov_data, parse::config const & cfg) {
+  void calculate_colors(pov const & pov_data, parse::config const & cfg, parse::scene_context scene) {
     precalculate_background_gradient(cfg);
 
     util::log(std::cout, std::format("Tamaño imagen (w x h): {} x {}", pov_data.tamanio_imagen[0],
