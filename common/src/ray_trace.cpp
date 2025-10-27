@@ -88,6 +88,8 @@ namespace render {
 // TODO fix sphere calculations
 /* #include "sphere.hpp"
 
+#include "sphere.hpp"
+
 namespace objects {
 
   int sphere_count = 0;
