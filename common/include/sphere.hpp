@@ -10,18 +10,14 @@
 
 namespace objects {
 
-  extern int sphere_count;
-
   class sphere : public shape {
     double r;
 
   public:
-    int id;
-
     [[nodiscard]] double get_radius() const { return r; }
 
     sphere(double const dx, double const dy, double const dz, double const dr)
-        : shape{dx, dy, dz}, r{dr}, id(sphere_count++) {
+        : shape{dx, dy, dz}, r{dr} {
       if (dr <= 0) {
         throw std::invalid_argument("sphere::sphere: Radius must be positive");
       }
