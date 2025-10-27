@@ -17,6 +17,8 @@ namespace objects {
     int id;
     render::vector direction;
 
+    [[nodiscard]] double get_radius() const { return r; }
+
     cylinder(double const dx, double const dy, double const dz, double const dr):
         shape{dx, dy, dz}, r{dr}, id(cylinder_count++),
         direction{render::vector{1, 0, 0}} {

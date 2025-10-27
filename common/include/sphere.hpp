@@ -18,6 +18,8 @@ namespace objects {
   public:
     int id;
 
+    [[nodiscard]] double get_radius() const { return r; }
+
     sphere(double const dx, double const dy, double const dz, double const dr)
         : shape{dx, dy, dz}, r{dr}, id(sphere_count++) {
       if (dr <= 0) {

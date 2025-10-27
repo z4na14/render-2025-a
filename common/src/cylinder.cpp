@@ -15,7 +15,7 @@ namespace {
     return center - axis.scalar_multiply(height / 2);
   }
 
-}
+}  // namespace
 
 namespace objects {
 
@@ -23,7 +23,7 @@ namespace objects {
 
   double cylinder_bases(std::vector<cylinder> const & cylinders, render::vector pixel_pos,
                         render::vector ray_dir) {
-    double min_distance = 1'000'000;  // start with infinity
+    double min_distance = 1'000'000;  // start with 10^8
 
     for (cylinder const & cylinder : cylinders) {
       render::vector upper_base = cylinder_upper_base(cylinder.coordinates, cylinder.direction);
@@ -47,6 +47,6 @@ namespace objects {
     return min_distance;
   }
 
-}
-
 }  // namespace objects
+
+// namespace objects
