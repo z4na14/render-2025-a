@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "ray.hpp"
 #include "shape.hpp"
 #include "vector.hpp"
 double constexpr MIN_DENOM = 0.00000001;
@@ -16,14 +17,20 @@ namespace objects {
 
     // Position that defines upper base
     [[nodiscard]] render::vector cylinder_upper_base() const {
-      const double height = direction.magnitude();
+      double const height = direction.magnitude();
       return coordinates + direction.scalar_multiply(height / 2);
     }
 
     // Position that defines lower base
     [[nodiscard]] render::vector cylinder_lower_base() const {
-      const double height = direction.magnitude();
+      double const height = direction.magnitude();
       return coordinates - direction.scalar_multiply(height / 2);
+    }
+
+    [[nodiscard]] static render::vector perpendicular(render::vector const & a,
+                                                      render::vector const & b) {
+      render::vector const vec = a.cross_product(b);
+      return a - vec.cross_product(a);
     }
 
     cylinder(double const dx, double const dy, double const dz, double const dr):
@@ -34,14 +41,13 @@ namespace objects {
       }
     }
 
-    static double cylinder_bases(std::vector<cylinder> const & cylinders, render::vector const & pixel_pos,
-                          render::vector const & ray_dir);
+    static void cylinder_bases(std::vector<cylinder> const & cylinders, render::ray & ray);
 
-    static double cylinder_curve(std::vector<cylinder> const & cylinders, render::vector const & pixel_pos,
-                          render::vector const & ray_dir, render::vector const & ray_origin);
+    static double cylinder_curve(std::vector<cylinder> const & cylinders,
+                                 render::vector const & pixel_pos, render::vector const & ray_dir,
+                                 render::vector const & ray_origin);
 
     static bool intersection_valid(render::vector const & intersec, cylinder const & cyl);
-
   };
 
 }  // namespace objects
