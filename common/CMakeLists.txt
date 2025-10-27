@@ -6,8 +6,6 @@ target_sources(common
         src/time_handler.cpp
         src/scene_parser.cpp
         src/config_parser.cpp
-        src/cylinder.cpp
-        src/sphere.cpp
         src/shape.cpp
         src/pov.cpp
         src/ray_trace.cpp
