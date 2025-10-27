@@ -26,7 +26,8 @@ namespace objects {
 
   public:
     parse::material material;
-    render::vector coordinates = {x, y, z};
+
+    [[nodiscard]] render::vector return_coordinates() const { return render::vector{x, y, z}; }
 
     shape(double const dx, double const dy, double const dz) : x(dx), y(dy), z(dz) { }
 

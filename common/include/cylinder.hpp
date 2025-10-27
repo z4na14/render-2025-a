@@ -8,12 +8,8 @@
 
 namespace objects {
 
-  extern int cylinder_count;
-
-  class cylinder : public shape {
+  struct cylinder : public shape {
     double r;
-
-  public:
     int id;
     render::vector direction;
 
@@ -29,6 +25,11 @@ namespace objects {
 
     double cylinder_bases(std::vector<cylinder> const & cylinders, render::vector pixel_pos,
                           render::vector ray_dir);
+
+    double cylinder_curve(std::vector<cylinder> const & cylinders, render::vector pixel_pos,
+                          render::vector ray_dir);
+
+    bool intersection_valid(std::vector<double> intersec, cylinder const & cyl);
   };
 
 }  // namespace objects
