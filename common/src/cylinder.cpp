@@ -5,11 +5,7 @@
 
 namespace {
 
-  // Position that defines upper base
-  render::vector cylinder_upper_base(render::vector center, render::vector axis) {
-    double height = axis.magnitude();
-    return center + axis.scalar_multiply(height / 2);
-  }
+  cylinder_bases(objects::cylinder const & cylinder, render::ray ray){};
 
   // Position that defines lower base
   render::vector cylinder_lower_base(render::vector center, render::vector axis) {
@@ -95,3 +91,4 @@ namespace objects {
   }
 
 }  // namespace objects
+
