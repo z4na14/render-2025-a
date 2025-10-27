@@ -3,6 +3,8 @@ add_library(common STATIC)
 target_sources(common
     PRIVATE 
         src/vector.cpp
+        src/sphere.cpp
+        src/cylinder.cpp
         src/time_handler.cpp
         src/scene_parser.cpp
         src/config_parser.cpp

@@ -4,7 +4,6 @@
 #include <cmath>
 #include <stdexcept>
 
-#include "ray.hpp"
 #include "shape.hpp"
 #include "vector.hpp"
 
