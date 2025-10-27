@@ -2,6 +2,8 @@
 
 #include "vector.hpp"
 
+#include <numbers>
+
 
 namespace render {
 
@@ -52,3 +54,10 @@ namespace render {
   }
 
 }  // namespace render
+
+namespace util {
+  double get_radians(double degrees){
+    return degrees * std::numbers::pi/180.0;
+  }
+
+}

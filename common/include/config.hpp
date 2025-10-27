@@ -16,7 +16,6 @@ namespace parse {
     int aspect_length = 9;
     int image_width   = 1'920;
     double gamma      = 2.2;
-    double inv_gamma  = 1.0 / gamma;
 
     render::vector camera_position{0.0, 0.0, -10.0};
     render::vector camera_target{0.0, 0.0, 0.0};
