@@ -1,9 +1,9 @@
 #ifndef SHAPE_HPP
 #define SHAPE_HPP
 
+#include "vector.hpp"
 #include <string>
 #include <vector>
-
 
 namespace parse {
 
@@ -12,10 +12,11 @@ namespace parse {
     std::vector<double> parameters;
 
     explicit material(std::string type_d) : type{std::move(type_d)} { parameters.reserve(4); }
-    material(): type{"mate"} { parameters.reserve(4); }  // Default constructor
+
+    material() : type{"mate"} { parameters.reserve(4); }  // Default constructor
   };
 
-}
+}  // namespace parse
 
 namespace objects {
 
@@ -25,12 +26,13 @@ namespace objects {
 
   public:
     parse::material material;
+    render::vector coordinates = {x, y, z};
 
-    shape(const double dx, const double dy, const double dz):
-      x(dx), y(dy), z(dz) {}
+    shape(double const dx, double const dy, double const dz) : x(dx), y(dy), z(dz) { }
+
     void print_coords();
   };
 
-}
+}  // namespace objects
 
-#endif // SHAPE_HPP
+#endif  // SHAPE_HPP
