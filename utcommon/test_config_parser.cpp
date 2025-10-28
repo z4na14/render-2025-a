@@ -1,9 +1,10 @@
 #include <gtest/gtest.h>
 #include <fstream>
 #include <filesystem>
+#include <string>
 #include "config.hpp"
 
-class ConfigParserTest : public ::testing::Test {
+class ConfigParserTest : public testing::Test {
 protected:
   std::string temp_filename;
 

@@ -39,9 +39,6 @@ namespace render {
 
     // Función que devuelve el producto vectorial de dos vectores
     [[nodiscard]] vector cross_product(vector const & other) const;
-
-    // Función que devuelve en un vector las coordenadas
-    [[nodiscard]] std::array<double, 3> get_coordinates() const;
   };
 
 }  // namespace render

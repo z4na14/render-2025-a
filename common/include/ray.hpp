@@ -18,12 +18,12 @@ namespace render {
         : origin{o}, direction{d}, intersection(i), distance(u) { }
 
     // Origen del siguiente rayo, es el punto de intersección
-    [[nodiscard]] vector at(double lambda) const {
+    [[nodiscard]] vector at(double const lambda) const {
       return origin + direction.scalar_multiply(lambda);
     }
   };
 
-  void assign_ray(render::ray & ray, double distance, render::vector normal,
+  void assign_ray(ray & ray, double distance, vector normal,
                   parse::material material);
 
 }  // namespace render

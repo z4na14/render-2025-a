@@ -4,7 +4,7 @@
 
 #include "scenario.hpp"
 
-class SceneParserTest : public ::testing::Test {
+class SceneParserTest : public testing::Test {
 protected:
   std::string temp_filename;
 
@@ -80,7 +80,7 @@ TEST_F(SceneParserTest, ParseRefractiveMaterial) {
 
 TEST_F(SceneParserTest, ParseSphere) {
   write_scene("matte: mat1 0 0.8 0.8\nsphere: 0 0 0 0.65 mat1\n");
-  parse::scene_context scene = parse::parse_scenario(temp_filename);
+  const parse::scene_context scene = parse::parse_scenario(temp_filename);
 
   EXPECT_EQ(scene.spheres.size(), 1);
 
@@ -93,7 +93,7 @@ TEST_F(SceneParserTest, ParseSphere) {
 
 TEST_F(SceneParserTest, ParseCylinder) {
   write_scene("metal: metal1 0 0.8 0 2.0\ncylinder: 0 0 0 0.5 20 10 -5 metal1\n");
-  parse::scene_context scene = parse::parse_scenario(temp_filename);
+  const parse::scene_context scene = parse::parse_scenario(temp_filename);
 
   EXPECT_EQ(scene.cylinders.size(), 1);
 
@@ -197,7 +197,7 @@ TEST_F(SceneParserTest, ExcessiveSphereParametersThrows) {
 
 TEST_F(SceneParserTest, InvalidSphereParametersThrows) {
   write_scene("matte: mat1 0 0.8 0.8\nsphere: 0 0 0 a mat1\n");
-  EXPECT_THROW(parse::parse_scenario(temp_filename), std::runtime_error);
+  EXPECT_THROW(parse::parse_scenario(temp_filename), std::invalid_argument);
 }
 
 TEST_F(SceneParserTest, InsufficientCylinderParametersThrows) {
@@ -230,11 +230,11 @@ TEST_F(SceneParserTest, MultipleObjectsSameMaterial) {
               "sphere: 0 0 0 0.5 mat1\n"
               "sphere: 1 1 1 0.3 mat1\n"
               "cylinder: 2 2 2 0.4 1 0 0 mat1\n");
-  const parse::scene_context scene = parse::parse_scenario(temp_filename);
+  const auto [spheres, cylinders, materials] = parse::parse_scenario(temp_filename);
 
-  EXPECT_EQ(scene.materials.size(), 1);
-  EXPECT_EQ(scene.spheres.size(), 2);
-  EXPECT_EQ(scene.cylinders.size(), 1);
+  EXPECT_EQ(materials.size(), 1);
+  EXPECT_EQ(spheres.size(), 2);
+  EXPECT_EQ(cylinders.size(), 1);
 }
 
 TEST_F(SceneParserTest, NegativeValuesAccepted) {

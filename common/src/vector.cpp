@@ -61,7 +61,7 @@ namespace render {
 }  // namespace render
 
 namespace util {
-  double get_radians(double degrees){
+  double get_radians(double const degrees){
     return degrees * std::numbers::pi/180.0;
   }
 

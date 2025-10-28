@@ -9,7 +9,7 @@ namespace render {
   struct color_storage {
     int r, g, b;
   };
-  extern std::vector<color_storage> vector_aos;
+  const extern std::vector<color_storage> vector_aos;
 
 }  // namespace render
 #endif

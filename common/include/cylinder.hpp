@@ -1,7 +1,6 @@
 #ifndef CILINDER_HPP
 #define CILINDER_HPP
 
-#include <cmath>
 #include <stdexcept>
 
 #include "ray.hpp"
@@ -45,7 +44,7 @@ namespace objects {
                                render::vector const & pixel_pos);
 
     static void cylinder_curve(std::vector<cylinder> const & cylinders, render::ray & rayo,
-                               render::vector pixel_pos);
+                                render::vector const & pixel_pos);
 
     static bool intersection_valid(render::vector const & intersec, cylinder const & cyl);
   };

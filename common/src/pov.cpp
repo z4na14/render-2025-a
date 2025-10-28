@@ -72,11 +72,11 @@ namespace render {
   }
 
   vector pov::c_desplazamiento_x() const {
-    return vector_ph.scalar_division(static_cast<double>(tamanio_imagen[0]));
+    return vector_ph.scalar_division(tamanio_imagen[0]);
   }
 
   vector pov::c_desplazamiento_y() const {
-    return vector_pv.scalar_division(static_cast<double>(tamanio_imagen[1]));
+    return vector_pv.scalar_division(tamanio_imagen[1]);
   }
 
   void pov::c_origen_ventana() {

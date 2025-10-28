@@ -15,9 +15,9 @@ namespace {
 namespace objects {
 
   // Algoritmo de intersección rayo-esfera
-  void sphere::sphere_intersect(std::vector<objects::sphere> const & spheres, render::ray & ray,
-                                render::vector pixel_pos) {
-    for (objects::sphere const & sph : spheres) {
+  void sphere::sphere_intersect(std::vector<sphere> const & spheres, render::ray & ray,
+                                render::vector const & pixel_pos) {
+    for (sphere const & sph : spheres) {
       render::vector const rc =
           sph.coordinates -
           pixel_pos;  // rc = C - Or (vector del origen del rayo al centro de la esfera)

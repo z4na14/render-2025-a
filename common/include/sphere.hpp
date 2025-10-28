@@ -1,7 +1,6 @@
 #ifndef SPHERE_HPP
 #define SPHERE_HPP
 
-#include <cmath>
 #include <stdexcept>
 
 #include "ray.hpp"
@@ -24,8 +23,8 @@ namespace objects {
 
     // Procesa todas las esferas y actualiza el rayo con la intersección más cercana
     static void sphere_intersect(std::vector<sphere> const & spheres, render::ray & ray,
-                                 render::vector pixel_pos);
+                                render::vector const & pixel_pos);
   };
 
-};  // namespace objects
+}  // namespace objects
 #endif
