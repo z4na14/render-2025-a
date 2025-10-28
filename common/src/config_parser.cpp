@@ -32,7 +32,7 @@ namespace {
   // Devuelve true si no hubo errores y llegó al final del token
   bool parse_int(std::string const & tok, int & out) {
     std::istringstream iss(tok);
-    iss >> std::noskipws >> out;
+    iss >> out;
     return !iss.fail() and iss.eof();
   }
 
@@ -40,7 +40,7 @@ namespace {
   // Devuelve true si no hubo errores y llegó al final del token
   bool parse_u64(std::string const & tok, unsigned long & out) {
     std::istringstream iss(tok);
-    iss >> std::noskipws >> out;
+    iss >> out;
     return !iss.fail() and iss.eof();
   }
 
