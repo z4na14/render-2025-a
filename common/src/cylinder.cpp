@@ -63,13 +63,14 @@ namespace objects {
   }
 
   // Calcula la intersección de las bases del cilindro, configura el próximo rayo si sale de aqui
-  void cylinder::cylinder_bases(std::vector<cylinder> const & cylinders, render::ray & ray) {
+  void cylinder::cylinder_bases(std::vector<cylinder> const & cylinders, render::ray & ray,
+                                render::vector const & pixel_pos) {
     for (cylinder const & cylinder : cylinders) {  // Calcula intersección para cada cilindro
       // Calcula los puntos que definen las bases
       render::vector const upper_base     = cylinder.cylinder_upper_base();
       render::vector const lower_base     = cylinder.cylinder_lower_base();
-      render::vector const ray_upper_base = upper_base - ray.origin;
-      render::vector const ray_lower_base = lower_base - ray.origin;
+      render::vector const ray_upper_base = upper_base - pixel_pos;
+      render::vector const ray_lower_base = lower_base - pixel_pos;
       // Calcula denominadores para comparar con el mínimo
       double const upper_den = ray.direction.scalar_product(cylinder.direction);
       double const lower_den = ray.direction.scalar_product(cylinder.direction.scalar_multiply(-1));

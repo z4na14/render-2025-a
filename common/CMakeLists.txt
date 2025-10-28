@@ -10,6 +10,7 @@ target_sources(common
         src/config_parser.cpp
         src/pov.cpp
         src/ray_trace.cpp
+        src/ray.cpp
 )
 
 target_compile_definitions(common
