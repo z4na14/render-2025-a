@@ -47,11 +47,9 @@ namespace objects {
       if (lambda < ray.distance) {
         render::vector const hit_position =
             ray.at(lambda);  // Calcular la posición de la intersección: I = Or + dr·λ
-        render::vector const outward_normal =
+        render::vector const normal =
             (hit_position - sph.coordinates)
                 .scalar_division(radius);  // Vector normal: dn = (I - C) / r
-        bool const front_face       = ray.direction.scalar_product(outward_normal) < 0.0;
-        render::vector const normal = front_face ? outward_normal : outward_normal.invert();
         // Actualizar el rayo con la nueva intersección más cercana
         render::assign_ray(ray, lambda, normal, sph.material);
       }
