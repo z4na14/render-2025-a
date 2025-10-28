@@ -15,13 +15,13 @@ namespace objects {
     double r;
     render::vector direction;
 
-    // Position that defines upper base
+    // Posición que define la base superior
     [[nodiscard]] render::vector cylinder_upper_base() const {
       double const height = direction.magnitude();
       return coordinates + direction.scalar_multiply(height / 2);
     }
 
-    // Position that defines lower base
+    // Posición que define la base inferior
     [[nodiscard]] render::vector cylinder_lower_base() const {
       double const height = direction.magnitude();
       return coordinates - direction.scalar_multiply(height / 2);
@@ -43,9 +43,7 @@ namespace objects {
 
     static void cylinder_bases(std::vector<cylinder> const & cylinders, render::ray & ray);
 
-    static double cylinder_curve(std::vector<cylinder> const & cylinders,
-                                 render::vector const & pixel_pos, render::vector const & ray_dir,
-                                 render::vector const & ray_origin);
+    static void cylinder_curve(std::vector<cylinder> const & cylinders, render::ray & rayo);
 
     static bool intersection_valid(render::vector const & intersec, cylinder const & cyl);
   };

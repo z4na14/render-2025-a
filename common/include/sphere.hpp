@@ -4,8 +4,8 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "ray.hpp"
 #include "shape.hpp"
-#include "vector.hpp"
 
 namespace objects {
 
@@ -19,65 +19,12 @@ namespace objects {
       }
     }
 
-    // Algoritmo de intersección rayo-esfera según sección 3.4.1
-    [[nodiscard]] render::intersection intersect(render::ray const & ray,
-                                                 double min_distance = 1e-3) const {
-      render::intersection result;
+    // Método para obtener el radio
+    [[nodiscard]] double get_radius() const { return r; }
 
-      // rc = C - Or (vector del origen del rayo al centro de la esfera)
-      render::vector const rc = r - ray.origin;
-
-      // Coeficientes de la ecuación de segundo grado
-      // a = dr · dr
-      double const a = ray.direction.scalar_product(ray.direction);
-
-      // b = 2(dr · rc)
-      double const b = 2.0 * ray.direction.scalar_product(rc);
-
-      // c = rc · rc - r²
-      double const c = rc.scalar_product(rc) - r * r;
-
-      // Discriminante: b² - 4ac
-      double const discriminant = b * b - 4.0 * a * c;
-
-      // Si el discriminante es negativo, no hay intersección
-      if (discriminant < 0.0) {
-        return result;
-      }
-
-      // Calcular las dos posibles soluciones
-      double const sqrt_discriminant = std::sqrt(discriminant);
-      double lambda1                 = (-b - sqrt_discriminant) / (2.0 * a);
-      double lambda2                 = (-b + sqrt_discriminant) / (2.0 * a);
-
-      // Elegir la intersección más cercana que esté por encima del umbral
-      double lambda = -1.0;
-      if (lambda1 > min_distance) {
-        lambda = lambda1;
-      } else if (lambda2 > min_distance) {
-        lambda = lambda2;
-      }
-
-      // Si no hay intersección válida
-      if (lambda < min_distance) {
-        return result;
-      }
-
-      // Calcular los datos de la intersección
-      result.hit      = true;
-      result.distance = lambda;
-      result.position = ray.at(lambda);
-
-      // Vector normal: dn = (I - C) / r
-      render::vector const outward_normal = (result.position - r).scalar_division(r);
-
-      // Establecer el sentido de la normal
-      result.set_face_normal(ray, outward_normal);
-
-      return result;
-    }
+    // Procesa todas las esferas y actualiza el rayo con la intersección más cercana
+    static void sphere_intersect(std::vector<sphere> const & spheres, render::ray & ray);
   };
 
-}  // namespace objects
-
+};  // namespace objects
 #endif

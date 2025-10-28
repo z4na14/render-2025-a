@@ -1,56 +1,60 @@
-#include "ray_trace.hpp"
 #include "sphere.hpp"
 
-namespace objects {
+#include <cmath>
+#include <vector>
 
-  int sphere_count = 0;
+#include "ray.hpp"
+#include "vector.hpp"
+
+namespace {
+
+  constexpr double MIN_DISTANCE = 1e-3;
+
+}  // namespace
+
+namespace {
 
   // Algoritmo de intersección rayo-esfera
-  [[nodiscard]] render::intersection intersect(render::ray const & ray,
-                                               double min_distance = 1e-3) {
-    render::intersection result;
-
-    // rc = C - Or (vector del origen del rayo al centro de la esfera)
-    render::vector const center = get_center();
-    render::vector const rc     = center - ray.origin;
-
-    // Coeficientes de la ecuación de segundo grado
-    double const a            = ray.direction.scalar_product(ray.direction);  // a = dr · dr
-    double const b            = 2.0 * ray.direction.scalar_product(rc);       // b = 2(dr · rc)
-    double const r            = get_radius();
-    double const c            = rc.scalar_product(rc) - r * r;  // c = rc · rc - r²
-    double const discriminant = b * b - 4.0 * a * c;            // Discriminante: b² - 4ac
-    if (discriminant < 0.0) {
-      return result;
+  void sphere_intersect(std::vector<objects::sphere> const & spheres, render::ray & ray) {
+    for (objects::sphere const & sph : spheres) {
+      render::vector const rc =
+          sph.coordinates -
+          ray.origin;  // rc = C - Or (vector del origen del rayo al centro de la esfera)
+      double const a            = ray.direction.scalar_product(ray.direction);  // a = dr · dr
+      double const b            = 2.0 * ray.direction.scalar_product(rc);       // b = 2(dr · rc)
+      double const radius       = sph.r;
+      double const c            = rc.scalar_product(rc) - radius * radius;  // c = rc · rc - r²
+      double const discriminant = b * b - 4.0 * a * c;  // Discriminante: b² - 4ac
+      if (discriminant < 0.0) {
+        continue;  // Si el discriminante es negativo, no hay intersección con esta esfera
+      }
+      // Calcular las dos posibles soluciones
+      double const sqrt_discriminant = std::sqrt(discriminant);
+      double const lambda1           = (-b - sqrt_discriminant) / (2.0 * a);
+      double const lambda2           = (-b + sqrt_discriminant) / (2.0 * a);
+      // Elegir la intersección más cercana que esté por encima del umbral
+      double lambda = -1.0;
+      if (lambda1 > MIN_DISTANCE) {
+        lambda = lambda1;
+      } else if (lambda2 > MIN_DISTANCE) {
+        lambda = lambda2;
+      }
+      if (lambda < MIN_DISTANCE) {
+        continue;
+      }
+      // Solo actualizar el rayo si esta intersección es más cercana que la actual
+      if (lambda < ray.distance) {
+        render::vector const hit_position =
+            ray.at(lambda);  // Calcular la posición de la intersección: I = Or + dr·λ
+        render::vector const outward_normal =
+            (hit_position - sph.coordinates)
+                .scalar_division(radius);  // Vector normal: dn = (I - C) / r
+        bool const front_face       = ray.direction.scalar_product(outward_normal) < 0.0;
+        render::vector const normal = front_face ? outward_normal : outward_normal.invegit rt();
+        // Actualizar el rayo con la nueva intersección más cercana
+        render::assign_ray(ray, lambda, normal, sph.material);
+      }
     }
-
-    // Calcular las dos posibles soluciones y elegir la más cercana
-    double lambda1 = (-b - std::sqrt(discriminant)) / (2.0 * a);
-    double lambda2 = (-b + std::sqrt(discriminant)) / (2.0 * a);
-    double lambda  = -1.0;
-    if (lambda1 > min_distance) {
-      lambda = lambda1;
-    } else if (lambda2 > min_distance) {
-      lambda = lambda2;
-    }
-
-    // Si no hay intersección válida
-    if (lambda < min_distance) {
-      return result;
-    }
-
-    // Calcular los datos de la intersección
-    result.hit      = true;
-    result.distance = lambda;
-    result.position = ray.at(lambda);
-
-    // Vector normal: dn = (I - C) / r
-    render::vector const outward_normal = (result.position - center).scalar_division(r);
-
-    // Establecer el sentido de la normal
-    result.set_face_normal(ray, outward_normal);
-
-    return result;
   }
 
-};  // namespace objects
+}  // namespace
