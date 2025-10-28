@@ -1,5 +1,6 @@
 #include "cylinder.hpp"
 #include "ray.hpp"
+#include "shape.hpp"
 #include "vector.hpp"
 #include <algorithm>
 #include <cmath>

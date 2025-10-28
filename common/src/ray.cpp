@@ -11,7 +11,7 @@ namespace render {
     ray.origin       = ray.at(distance);
     ray.normal       = normal;
     ray.intersection = true;
-    ray.material     = std::move(material);
+    ray.material     = material;
   }
 
 }  // namespace render
