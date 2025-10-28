@@ -12,14 +12,13 @@ namespace {
 
 namespace objects {
 
-  void cylinder::cylinder_curve(std::vector<cylinder> const & cylinders, render::ray & rayo) {
+  void cylinder::cylinder_curve(std::vector<cylinder> const & cylinders, render::ray & rayo,
+                                render::vector pixel_pos) {
     double distance = -1;
-
-    render::vector original_pos = rayo.origin;
 
     for (cylinder const & cylinder : cylinders) {
       double const a = std::pow(perpendicular(rayo.direction, cylinder.direction).magnitude(), 2);
-      render::vector rc = original_pos - cylinder.coordinates;
+      render::vector rc = pixel_pos - cylinder.coordinates;
       double const b    = perpendicular(rc, cylinder.direction)
                            .scalar_product(perpendicular(rayo.direction, cylinder.direction));
       double const c = std::pow(perpendicular(rc, cylinder.direction).magnitude(), 2) - cylinder.r;
@@ -29,7 +28,7 @@ namespace objects {
       {
         if (double const dist = (-b + std::sqrt(discriminante)) / (2 * a); dist > 0) {
           distance                = dist;
-          render::vector intersec = rayo.origin + rayo.direction.scalar_multiply(dist);
+          render::vector intersec = pixel_pos + rayo.direction.scalar_multiply(dist);
           if (cylinder::intersection_valid(intersec, cylinder)) {
             render::vector normal =
                 perpendicular(intersec - cylinder.coordinates, cylinder.direction);
@@ -42,7 +41,7 @@ namespace objects {
             distance_1 > 0 and distance_2 > 0)
         {
           distance                = std::min(distance_1, distance_2);
-          render::vector intersec = rayo.origin + rayo.direction.scalar_multiply(distance);
+          render::vector intersec = pixel_pos + rayo.direction.scalar_multiply(distance);
           if (cylinder::intersection_valid(intersec, cylinder)) {
             render::vector normal =
                 perpendicular(intersec - cylinder.coordinates, cylinder.direction);
