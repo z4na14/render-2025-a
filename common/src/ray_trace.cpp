@@ -21,10 +21,8 @@ int constexpr GRAD_NORM_VAL = 1'000;
 
 namespace {
 
-  // Precalculate gradient values
-  std::array<render::vector, GRAD_NORM_VAL * 2 + 1> background_gradient{};
-
-  void precalculate_background_gradient(parse::config const & cfg) {
+  void precalculate_background_gradient(parse::config const & cfg, std::array<render::vector,
+    GRAD_NORM_VAL * 2 + 1> & background_gradient) {
     constexpr size_t iter_max_val = static_cast<size_t>(GRAD_NORM_VAL) * 2 + 1;
     for (size_t i = 0; i < iter_max_val; ++i) {
       double const d_y          = gsl::narrow_cast<double>(i) / GRAD_NORM_VAL - 1.0;
@@ -34,7 +32,8 @@ namespace {
     }
   }
 
-  [[nodiscard]] render::vector get_background_color(double dir_y) {
+  [[nodiscard]] render::vector get_background_color(double dir_y, std::array<render::vector,
+    GRAD_NORM_VAL * 2 + 1> const & background_gradient) {
     // Clamp dir_y al rango [-1, 1]
     dir_y = std::clamp(dir_y, -1.0, 1.0);
 
@@ -50,7 +49,9 @@ namespace render {
 
   void calculate_colors(pov const & pov, parse::config const & cfg/*,
                         parse::scene_context scene*/) {
-    precalculate_background_gradient(cfg);
+    // Precalculate gradient values
+    std::array<vector, GRAD_NORM_VAL * 2 + 1> background_gradient{};
+    precalculate_background_gradient(cfg, background_gradient);
 
     util::log(std::cout, std::format("Tamaño imagen (w x h): {} x {}", pov.tamanio_imagen[0],
                                      pov.tamanio_imagen[1]));
@@ -73,7 +74,7 @@ namespace render {
         vector const ray_dir_unnorm = pixel_pos - pov.posicion;
         vector const ray_dir        = ray_dir_unnorm.normalize();
 
-        vector const base_color = get_background_color(ray_dir.y);
+        vector const base_color = get_background_color(ray_dir.y, background_gradient);
 
         save_color(base_color.x, base_color.y, base_color.z, 1.0 / cfg.gamma);
       }

@@ -9,7 +9,9 @@ namespace render {
 
   // Funcion para calcular la magnitud de un vector
   double vector::magnitude() const {
-    return std::sqrt(x * x + y * y + z * z);
+    return std::sqrt(std::pow(x, 2) +
+                     std::pow(y, 2) +
+                     std::pow(z, 2));
   }
 
   // Funcion para devolver un vector normalizado

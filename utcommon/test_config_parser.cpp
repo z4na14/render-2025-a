@@ -2,6 +2,8 @@
 #include <fstream>
 #include <filesystem>
 #include <string>
+#include <stdexcept>
+
 #include "config.hpp"
 
 class ConfigParserTest : public testing::Test {
