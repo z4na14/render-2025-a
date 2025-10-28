@@ -8,13 +8,6 @@
 
 namespace {
 
-  void assign_ray(render::ray & ray, double distance, render::vector normal) {
-    ray.distance     = distance;
-    ray.origin       = ray.at(distance);
-    ray.normal       = normal;
-    ray.intersection = true;
-  }
-
 }  // namespace
 
 namespace objects {
@@ -75,7 +68,7 @@ namespace objects {
             (upper_base - ray.at(distance_upper)).magnitude() <=
                 cylinder.r)  // Comprobación si la intersección es en el radio
         {
-          assign_ray(ray, distance_upper, cylinder.direction);
+          render::assign_ray(ray, distance_upper, cylinder.direction, cylinder.material);
         }
       }
       if (std::abs(lower_den) > MIN_DENOM) {
@@ -84,7 +77,8 @@ namespace objects {
             distance_lower < ray.distance and
             (lower_base - ray.at(distance_lower)).magnitude() <= cylinder.r)
         {
-          assign_ray(ray, distance_lower, cylinder.direction.scalar_multiply(-1));
+          render::assign_ray(ray, distance_lower, cylinder.direction.scalar_multiply(-1),
+                             cylinder.material);
         }
       }
     }
