@@ -33,6 +33,11 @@ namespace render {
     return vector{x - other.x, y - other.y, z - other.z};
   }
 
+  // Funcion que comprueba si dos vectores son iguales
+  bool vector::operator==(vector const & other) const {
+    return x == other.x and y == other.y and z == other.z;
+  }
+
   // Funcion que devuelve el resultado de multiplicar un vector por un escalar
   vector vector::scalar_multiply(double const scalar) const {
     return vector{x * scalar, y * scalar, z * scalar};
