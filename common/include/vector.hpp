@@ -26,6 +26,8 @@ namespace render {
     // Función que devuelve la resta de dos vectores
     [[nodiscard]] vector operator-(vector const & other) const;
 
+    [[nodiscard]] bool operator==(vector const & other) const;
+
     // Función que devuelve el resultado de multiplicar las coordenadas del vector por un escalar
     [[nodiscard]] vector scalar_multiply(double scalar) const;
 
