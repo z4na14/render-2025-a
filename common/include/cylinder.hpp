@@ -15,13 +15,13 @@ namespace objects {
     double r;
     render::vector direction;
 
-    // Position that defines upper base
+    // Posición que define la base superior
     [[nodiscard]] render::vector cylinder_upper_base() const {
       double const height = direction.magnitude();
       return coordinates + direction.scalar_multiply(height / 2);
     }
 
-    // Position that defines lower base
+    // Posición que define la base inferior
     [[nodiscard]] render::vector cylinder_lower_base() const {
       double const height = direction.magnitude();
       return coordinates - direction.scalar_multiply(height / 2);
