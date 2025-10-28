@@ -12,14 +12,15 @@ namespace {
 
 }  // namespace
 
-namespace {
+namespace objects {
 
   // Algoritmo de intersección rayo-esfera
-  void sphere_intersect(std::vector<objects::sphere> const & spheres, render::ray & ray) {
+  void sphere::sphere_intersect(std::vector<objects::sphere> const & spheres, render::ray & ray,
+                                render::vector pixel_pos) {
     for (objects::sphere const & sph : spheres) {
       render::vector const rc =
           sph.coordinates -
-          ray.origin;  // rc = C - Or (vector del origen del rayo al centro de la esfera)
+          pixel_pos;  // rc = C - Or (vector del origen del rayo al centro de la esfera)
       double const a            = ray.direction.scalar_product(ray.direction);  // a = dr · dr
       double const b            = 2.0 * ray.direction.scalar_product(rc);       // b = 2(dr · rc)
       double const radius       = sph.r;
@@ -50,11 +51,11 @@ namespace {
             (hit_position - sph.coordinates)
                 .scalar_division(radius);  // Vector normal: dn = (I - C) / r
         bool const front_face       = ray.direction.scalar_product(outward_normal) < 0.0;
-        render::vector const normal = front_face ? outward_normal : outward_normal.invegit rt();
+        render::vector const normal = front_face ? outward_normal : outward_normal.invert();
         // Actualizar el rayo con la nueva intersección más cercana
         render::assign_ray(ray, lambda, normal, sph.material);
       }
     }
   }
 
-}  // namespace
+}  // namespace objects

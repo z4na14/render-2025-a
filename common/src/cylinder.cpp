@@ -55,10 +55,9 @@ namespace objects {
   bool cylinder::intersection_valid(render::vector const & intersec, cylinder const & cyl) {
     double const inter =
         cyl.direction.scalar_product((intersec - cyl.coordinates).cross_product(cyl.direction));
-    if (inter > cyl.direction.magnitude() / 2) {
-      return false;  // El punto de intersección está fuera del cilindro
-    }
-    return true;  // El punto de intersección está dentro del cilindro
+    // El punto de intersección está dentro del cilindro si 'inter' no supera la mitad de la
+    // magnitud
+    return inter <= cyl.direction.magnitude() / 2;
   }
 
   // Calcula la intersección de las bases del cilindro, configura el próximo rayo si sale de aqui

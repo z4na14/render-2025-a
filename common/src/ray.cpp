@@ -1,4 +1,7 @@
 #include "ray.hpp"
+#include "shape.hpp"
+#include "vector.hpp"
+#include <utility>
 
 namespace render {
 
