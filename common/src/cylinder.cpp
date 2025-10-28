@@ -1,6 +1,5 @@
 #include "cylinder.hpp"
 #include "ray.hpp"
-#include "shape.hpp"
 #include "vector.hpp"
 #include <algorithm>
 #include <cmath>
@@ -20,7 +19,8 @@ namespace objects {
     for (cylinder const & cylinder : cylinders) {
       double const a = std::pow(perpendicular(rayo.direction, cylinder.direction).magnitude(), 2);
       render::vector const rc = pixel_pos - cylinder.coordinates;
-      double const b = perpendicular(rc, cylinder.direction).scalar_product(perpendicular(rayo.direction, cylinder.direction));
+      double const b          = perpendicular(rc, cylinder.direction)
+                           .scalar_product(perpendicular(rayo.direction, cylinder.direction));
       double const c = std::pow(perpendicular(rc, cylinder.direction).magnitude(), 2) - cylinder.r;
 
       if (double const discriminante = std::pow(b, 2) - 4 * a * c; discriminante == 0)
@@ -28,7 +28,9 @@ namespace objects {
       {
         if (double const dist = (-b + std::sqrt(discriminante)) / (2 * a); dist > 0) {
           distance = dist;
-          if (render::vector const intersec = pixel_pos + rayo.direction.scalar_multiply(dist);intersection_valid(intersec, cylinder)) {
+          if (render::vector const intersec = pixel_pos + rayo.direction.scalar_multiply(dist);
+              intersection_valid(intersec, cylinder))
+          {
             render::vector const normal =
                 perpendicular(intersec - cylinder.coordinates, cylinder.direction);
             render::assign_ray(rayo, dist, normal, cylinder.material);
@@ -39,8 +41,10 @@ namespace objects {
         if (double const distance_2 = (-b - std::sqrt(discriminante)) / (2 * a);
             distance_1 > 0 and distance_2 > 0)
         {
-          distance                      = std::min(distance_1, distance_2);
-          if (render::vector const intersec = pixel_pos + rayo.direction.scalar_multiply(distance);intersection_valid(intersec, cylinder)) {
+          distance = std::min(distance_1, distance_2);
+          if (render::vector const intersec = pixel_pos + rayo.direction.scalar_multiply(distance);
+              intersection_valid(intersec, cylinder))
+          {
             render::vector const normal =
                 perpendicular(intersec - cylinder.coordinates, cylinder.direction);
             render::assign_ray(rayo, distance, normal, cylinder.material);
@@ -72,7 +76,8 @@ namespace objects {
       double const lower_den = ray.direction.scalar_product(cylinder.direction.scalar_multiply(-1));
       // Comprueba los valores para actualizar parametros del rayo
       if (std::abs(upper_den) > MIN_DENOM) {
-        if (double const distance_upper = ray_upper_base.scalar_product(ray.direction) / upper_den ;distance_upper > 0 and
+        if (double const distance_upper = ray_upper_base.scalar_product(ray.direction) / upper_den;
+            distance_upper > 0 and
             distance_upper < ray.distance and
             (upper_base - ray.at(distance_upper)).magnitude() <=
                 cylinder.r)  // Comprobación si la intersección es en el radio
@@ -81,7 +86,8 @@ namespace objects {
         }
       }
       if (std::abs(lower_den) > MIN_DENOM) {
-        if (double const distance_lower = ray_lower_base.scalar_product(ray.direction) / lower_den ;distance_lower > 0 and
+        if (double const distance_lower = ray_lower_base.scalar_product(ray.direction) / lower_den;
+            distance_lower > 0 and
             distance_lower < ray.distance and
             (lower_base - ray.at(distance_lower)).magnitude() <= cylinder.r)
         {

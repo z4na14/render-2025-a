@@ -23,8 +23,8 @@ namespace render {
     }
   };
 
-  void assign_ray(ray & ray, double distance, vector normal,
-                  parse::material material);
+  void assign_ray(ray & ray, double distance, vector const & normal,
+                  parse::material const & material);
 
 }  // namespace render
 
