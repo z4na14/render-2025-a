@@ -8,7 +8,8 @@ namespace render {
                   parse::material const & material) {
     ray.distance     = distance;
     ray.origin       = ray.at(distance);
-    ray.normal       = normal;
+    bool const front_face = ray.direction.scalar_product(normal) < 0.0;
+    ray.normal            = front_face ? normal : normal.invert();
     ray.intersection = true;
     ray.material     = material;
   }
