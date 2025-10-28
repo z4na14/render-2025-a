@@ -12,32 +12,45 @@ namespace {
 
 namespace objects {
 
-  double cylinder::cylinder_curve(std::vector<cylinder> const & cylinders,
-                                  render::vector const & pixel_pos, render::vector const & ray_dir,
-                                  render::vector const & ray_origin) {
+  void cylinder::cylinder_curve(std::vector<cylinder> const & cylinders, render::ray & rayo) {
     double distance = -1;
 
+    render::vector original_pos = rayo.origin;
+
     for (cylinder const & cylinder : cylinders) {
-      double const a    = std::pow(perpendicular(ray_dir, cylinder.direction).magnitude(), 2);
-      render::vector rc = ray_origin - cylinder.coordinates;
+      double const a = std::pow(perpendicular(rayo.direction, cylinder.direction).magnitude(), 2);
+      render::vector rc = original_pos - cylinder.coordinates;
       double const b    = perpendicular(rc, cylinder.direction)
-                           .scalar_product(perpendicular(ray_dir, cylinder.direction));
+                           .scalar_product(perpendicular(rayo.direction, cylinder.direction));
       double const c = std::pow(perpendicular(rc, cylinder.direction).magnitude(), 2) - cylinder.r;
 
-      if (double const discriminante = std::pow(b, 2) - 4 * a * c; discriminante == 0) {
+      if (double const discriminante = std::pow(b, 2) - 4 * a * c; discriminante == 0)
+      // Comprobar si hay intersección con cilindro
+      {
         if (double const dist = (-b + std::sqrt(discriminante)) / (2 * a); dist > 0) {
-          distance = dist;
+          distance                = dist;
+          render::vector intersec = rayo.origin + rayo.direction.scalar_multiply(dist);
+          if (cylinder::intersection_valid(intersec, cylinder)) {
+            render::vector normal =
+                perpendicular(intersec - cylinder.coordinates, cylinder.direction);
+            render::assign_ray(rayo, dist, normal, cylinder.material);
+          }
         }
       } else if (discriminante > 0) {
         double const distance_1 = (-b + std::sqrt(discriminante)) / (2 * a);
         if (double const distance_2 = (-b - std::sqrt(discriminante)) / (2 * a);
             distance_1 > 0 and distance_2 > 0)
         {
-          distance = std::min(distance_1, distance_2);
+          distance                = std::min(distance_1, distance_2);
+          render::vector intersec = rayo.origin + rayo.direction.scalar_multiply(distance);
+          if (cylinder::intersection_valid(intersec, cylinder)) {
+            render::vector normal =
+                perpendicular(intersec - cylinder.coordinates, cylinder.direction);
+            render::assign_ray(rayo, distance, normal, cylinder.material);
+          }
         }
       }
     }
-    return distance;
   }
 
   bool cylinder::intersection_valid(render::vector const & intersec, cylinder const & cyl) {

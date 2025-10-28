@@ -43,9 +43,7 @@ namespace objects {
 
     static void cylinder_bases(std::vector<cylinder> const & cylinders, render::ray & ray);
 
-    static double cylinder_curve(std::vector<cylinder> const & cylinders,
-                                 render::vector const & pixel_pos, render::vector const & ray_dir,
-                                 render::vector const & ray_origin);
+    static void cylinder_curve(std::vector<cylinder> const & cylinders, render::ray & rayo);
 
     static bool intersection_valid(render::vector const & intersec, cylinder const & cyl);
   };
