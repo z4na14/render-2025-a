@@ -17,10 +17,10 @@ namespace render {
     vector_focal{cfg.camera_position - cfg.camera_target},
     distancia_focal{vector_focal.magnitude()},
     tamanio_imagen{cfg.image_width, (cfg.image_width * cfg.aspect_length / cfg.aspect_width)},
-    tamanio_ventana{c_anchura_ventana(), c_altura_ventana()},
+    tamanio_ventana{0.0, 0.0},
     semilla{cfg.ray_rng_seed}
       {
-
+    tamanio_ventana = {c_anchura_ventana(), c_altura_ventana()};
     director_vf      = c_director_vf();
     director_u       = c_director_u();
     director_v       = c_director_v();
