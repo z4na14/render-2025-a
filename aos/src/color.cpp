@@ -8,8 +8,7 @@
 
 namespace render {
 
-  // TODO: Quitarle el const
-  const std::vector<color_storage> vector_aos = {};
+  std::vector<color_storage> vector_aos = {};
   void save_color(double const r, double const g, double const b, double const inv_gamma) {
     // Se les aplica la correción de gamma y se normaliza a 8 bits
     const int r_corr = gsl::narrow_cast<int>(std::pow(r, inv_gamma) * 255);

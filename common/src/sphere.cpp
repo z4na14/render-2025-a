@@ -24,8 +24,8 @@ namespace objects {
       double const a            = ray.direction.scalar_product(ray.direction);  // a = dr · dr
       double const b            = 2.0 * ray.direction.scalar_product(rc);       // b = 2(dr · rc)
       double const radius       = sph.r;
-      double const c            = rc.scalar_product(rc) - radius * radius;  // c = rc · rc - r²
-      double const discriminant = b * b - 4.0 * a * c;  // Discriminante: b² - 4ac
+      double const c            = rc.scalar_product(rc) - pow(radius, 2.0);  // c = rc · rc - r²
+      double const discriminant = pow(b, 2.0) - 4.0 * a * c;  // Discriminante: b² - 4ac
       if (discriminant < 0.0) {
         continue;  // Si el discriminante es negativo, no hay intersección con esta esfera
       }

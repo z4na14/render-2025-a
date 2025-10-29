@@ -1,9 +1,8 @@
 #include <gtest/gtest.h>
+#include <numbers>
 
 #include "pov.hpp"
 #include "config.hpp"
-
-
 
 
 TEST(PovTest, DefaultConfigInitialization) {

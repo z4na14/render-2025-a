@@ -7,8 +7,7 @@
 
 namespace render {
 
-  // TODO: Quitarle el const
-  const color_storage structure_soa = {};
+  color_storage structure_soa = {};
 
   void save_color(int const r, int const g, int const b, double const inv_gamma) {
     // Se les aplica la correción de gamma y se normaliza a 8 bits

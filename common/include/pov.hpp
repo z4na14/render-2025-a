@@ -14,8 +14,6 @@ namespace render {
     vector norte;     // Vector n que representa el vector norte de la visión
     double angulo;    // Ángulo del campo de visión (GRADOS). Requiere ser cambiado a radianes
 
-    std::array<double, 2> tamanio_ventana{0.0, 0.0};  // Tamaño de la ventana en unidades (w x h)
-
     vector vector_focal;
     double distancia_focal;
     vector director_vf;
@@ -25,8 +23,6 @@ namespace render {
     vector vector_pv;
 
     [[nodiscard]] inline double c_altura_px() const;        // Altura de la imagen usando el ratio
-    [[nodiscard]] inline vector c_vector_focal() const;     // Calculo del vector focal
-    [[nodiscard]] inline double c_distancia_focal() const;  // Magnitud del vector focal
     [[nodiscard]] inline double c_altura_ventana() const;   // Altura de la ventana de proyección
     [[nodiscard]] inline double c_anchura_ventana() const;  // Anchura de la ventana de proyección
     [[nodiscard]] inline vector c_director_vf() const;      // Vector unitario del vector focal
@@ -44,6 +40,7 @@ namespace render {
 
     explicit pov(parse::config const & cfg);  // Constructor de la clase del punto de vista
     std::array<int, 2> tamanio_imagen;        // Tamaño de la ventana en pixeles (w x h)
+    std::array<double, 2> tamanio_ventana;  // Tamaño de la ventana en unidades (w x h)
 
     std::mt19937_64 semilla;       // Semilla usada para generar números aleatorios
     vector origen{0.0, 0.0, 0.0};  // Punto de la esquina superior izquierda

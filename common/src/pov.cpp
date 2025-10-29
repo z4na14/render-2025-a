@@ -9,35 +9,29 @@ double constexpr PI = std::numbers::pi;
 
 namespace render {
 
-  pov::pov(parse::config const & cfg)
-      : posicion{cfg.camera_position}, destino{cfg.camera_target}, norte{cfg.camera_north},
-        angulo{cfg.field_of_view * PI / 180}, tamanio_ventana{},
-        distancia_focal(c_distancia_focal()),
-        tamanio_imagen{cfg.image_width, (cfg.image_width * cfg.aspect_length / cfg.aspect_width)},
-        semilla{cfg.ray_rng_seed} {
-    vector_focal = c_vector_focal();
+  pov::pov(parse::config const & cfg) :
+    posicion{cfg.camera_position},
+    destino{cfg.camera_target},
+    norte{cfg.camera_north},
+    angulo{cfg.field_of_view * PI / 180},
+    vector_focal{cfg.camera_position - cfg.camera_target},
+    distancia_focal{vector_focal.magnitude()},
+    tamanio_imagen{cfg.image_width, (cfg.image_width * cfg.aspect_length / cfg.aspect_width)},
+    tamanio_ventana{c_anchura_ventana(), c_altura_ventana()},
+    semilla{cfg.ray_rng_seed}
+      {
 
-    tamanio_ventana = {c_anchura_ventana(), c_altura_ventana()};
-
-    director_vf = c_director_vf();
-    director_u  = c_director_u();
-    director_v  = c_director_v();
-    vector_ph   = c_vector_h();
-    vector_pv   = c_vector_v();
+    director_vf      = c_director_vf();
+    director_u       = c_director_u();
+    director_v       = c_director_v();
+    vector_ph        = c_vector_h();
+    vector_pv        = c_vector_v();
 
     c_origen_ventana();
   }
 
   double pov::c_altura_px() const {
     return tamanio_imagen.at(1);
-  }
-
-  vector pov::c_vector_focal() const {
-    return posicion - destino;
-  }
-
-  double pov::c_distancia_focal() const {
-    return vector_focal.magnitude();
   }
 
   double pov::c_altura_ventana() const {

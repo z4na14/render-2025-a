@@ -1,6 +1,9 @@
 #include <gtest/gtest.h>
 #include <filesystem>
 #include <fstream>
+#include <string>
+#include <stdexcept>
+#include <cmath>
 
 #include "scenario.hpp"
 
