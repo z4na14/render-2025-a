@@ -16,32 +16,47 @@ namespace objects {
 
     // Posición que define la base superior
     [[nodiscard]] render::vector cylinder_upper_base() const {
-      double const height = direction.magnitude();
-      return coordinates + direction.scalar_multiply(height / 2);
+      // El vector 'direction' ya representa la altura total.
+      // Para obtener el centro de la base, solo hay que sumarle la mitad.
+      return coordinates + direction.normalize().scalar_multiply(direction.magnitude() / 2);
     }
 
     // Posición que define la base inferior
     [[nodiscard]] render::vector cylinder_lower_base() const {
-      double const height = direction.magnitude();
-      return coordinates - direction.scalar_multiply(height / 2);
+      return coordinates - direction.normalize().scalar_multiply(direction.magnitude() / 2);
     }
 
     [[nodiscard]] static render::vector perpendicular(render::vector const & a,
-                                                      render::vector const & b) {
-      double const vec = a.scalar_product(b);
-      return a - a.scalar_multiply(vec);
+                                                          render::vector const & b) {
+      // Calcula la proyección de 'a' sobre 'b' y la resta de 'a'
+
+      // (a · b)
+      double const a_dot_b = a.scalar_product(b);
+      // (b · b)
+      double const b_dot_b = b.scalar_product(b);
+
+      // Evitar división por cero si el vector 'b' es (0,0,0)
+      if (std::abs(b_dot_b) < 1e-9) {
+        return a;
+      }
+
+      // b * ( (a · b) / (b · b) )
+      render::vector const projection = b.scalar_multiply(a_dot_b / b_dot_b);
+
+      // a - Proyección
+      return a - projection;
     }
 
-    cylinder(double const dx, double const dy, double const dz, double const dr):
-        shape{dx, dy, dz}, r{dr}, 
-        direction{render::vector{1, 0, 0}} {
+    cylinder(double const dx, double const dy, double const dz, double const dr,
+                 render::vector const & dir_vec) :
+            shape{dx, dy, dz}, r{dr}, direction{dir_vec} {
       if (dr < 0) {
         throw std::invalid_argument("cylinder::cylinder: Radius must be positive");
       }
     }
 
     static void cylinder_intersections(std::vector<cylinder> const & cylinders, render::ray & ray,
-                                       render::vector const & pixel_pos);
+                                       render::vector const & ray_origin);
   };
 
 }  // namespace objects

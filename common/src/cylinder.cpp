@@ -3,105 +3,105 @@
 #include "vector.hpp"
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <vector>
 
 namespace {
 
   bool intersection_valid(render::vector const & intersec, objects::cylinder const & cyl) {
-    render::vector const inter =
-        cyl.direction.scalar_multiply((intersec - cyl.coordinates).scalar_product(cyl.direction));
-    // El punto de intersección está dentro del cilindro si 'inter' no supera la mitad de la
-    // magnitud
-    return inter.magnitude() <= cyl.direction.magnitude() / 2;
+    render::vector const vec_to_center = intersec - cyl.coordinates;
+    double const projection = vec_to_center.scalar_product(cyl.direction.normalize());
+    double const half_height = cyl.direction.magnitude() / 2.0;
+    return std::abs(projection) <= half_height;
   }
 
   void cylinder_curve(objects::cylinder const & cylinder, render::ray & ray,
-                      render::vector const & pixel_pos) {
-    double distance = -1;
-    double const a  = std::pow(
-        objects::cylinder::perpendicular(ray.direction, cylinder.direction).magnitude(), 2);
-    render::vector const rc = pixel_pos - cylinder.coordinates;
-    double const b          = 2 * objects::cylinder::perpendicular(rc, cylinder.direction)
-                             .scalar_product(objects::cylinder::perpendicular(ray.direction,
-                                                                              cylinder.direction));
-    double const c =
-        std::pow(objects::cylinder::perpendicular(rc, cylinder.direction).magnitude(), 2) -
-        cylinder.r;
+                      render::vector const & ray_origin) {
+    render::vector const rc = ray_origin - cylinder.coordinates;
+    render::vector const rc_perp = objects::cylinder::perpendicular(rc, cylinder.direction);
+    render::vector const dir_perp = objects::cylinder::perpendicular(ray.direction, cylinder.direction);
 
-    if (double const discriminante = std::pow(b, 2) - 4 * a * c; discriminante == 0)
-    // Comprobar si hay intersección con cilindro
-    {
-      if (double const dist = (-b + std::sqrt(discriminante)) / (2 * a); dist > 0) {
-        distance = dist;
-        if (render::vector const intersec = pixel_pos + ray.direction.scalar_multiply(dist);
-            intersection_valid(intersec, cylinder))
-        {
+    double const a = dir_perp.scalar_product(dir_perp);
+
+    if (std::abs(a) < MIN_DENOM) {
+      return;
+    }
+
+    double const b = 2.0 * rc_perp.scalar_product(dir_perp);
+    double const c = rc_perp.scalar_product(rc_perp) - cylinder.r * cylinder.r;
+
+    double const discriminante = b * b - 4.0 * a * c;
+
+    if (discriminante < 0.0) {
+      return;
+    }
+
+    double const sqrt_disc = std::sqrt(discriminante);
+    double const lambda1 = (-b - sqrt_disc) / (2.0 * a);
+    double const lambda2 = (-b + sqrt_disc) / (2.0 * a);
+
+    // Probar la intersección más cercana primero
+    for (double const lambda : {lambda1, lambda2}) {
+      if (lambda > MIN_DISTANCE) {
+        render::vector const intersec = ray_origin + ray.direction.scalar_multiply(lambda);
+
+        if (intersection_valid(intersec, cylinder)) {
           render::vector const normal =
-              objects::cylinder::perpendicular(intersec - cylinder.coordinates, cylinder.direction);
-          render::assign_ray(ray, dist, normal, cylinder.material);
-        }
-      }
-    } else if (discriminante > 0) {
-      double const distance_1 = (-b + std::sqrt(discriminante)) / (2 * a);
-      if (double const distance_2 = (-b - std::sqrt(discriminante)) / (2 * a);
-          distance_1 > 0 and distance_2 > 0)
-      {
-        distance = std::min(distance_1, distance_2);
-        if (render::vector const intersec = pixel_pos + ray.direction.scalar_multiply(distance);
-            intersection_valid(intersec, cylinder))
-        {
-          render::vector const normal =
-              objects::cylinder::perpendicular(intersec - cylinder.coordinates, cylinder.direction);
-          render::assign_ray(ray, distance, normal, cylinder.material);
+              objects::cylinder::perpendicular(intersec - cylinder.coordinates, cylinder.direction).normalize();
+          render::assign_ray(ray, lambda, normal, cylinder.material);
+          break;
         }
       }
     }
   }
 
-  // Calcula la intersección de las bases del cilindro, configura el próximo rayo si sale de aqui
   void cylinder_bases(objects::cylinder const & cylinder, render::ray & ray,
-                      render::vector const & pixel_pos) {
-    // Calcula los puntos que definen las bases
-    render::vector const upper_base     = cylinder.cylinder_upper_base();
-    render::vector const lower_base     = cylinder.cylinder_lower_base();
-    render::vector const ray_upper_base = upper_base - pixel_pos;
-    render::vector const ray_lower_base = lower_base - pixel_pos;
-    // Calcula denominadores para comparar con el mínimo
-    double const upper_den = ray.direction.scalar_product(cylinder.direction);
-    double const lower_den = ray.direction.scalar_product(cylinder.direction.invert());
-    // Comprueba los valores para actualizar parametros del rayo
+                      render::vector const & ray_origin) {
+    render::vector const upper_base = cylinder.cylinder_upper_base();
+    render::vector const lower_base = cylinder.cylinder_lower_base();
+    render::vector const axis_norm = cylinder.direction.normalize();
+
+    // Base superior
+    double const upper_den = ray.direction.scalar_product(axis_norm);
     if (std::abs(upper_den) > MIN_DENOM) {
-      if (double const distance_upper = ray_upper_base.scalar_product(ray.direction) / upper_den;
-          distance_upper > 0 and
-          distance_upper < ray.distance and
-          (upper_base - ray.at(distance_upper)).magnitude() <=
-              cylinder.r)  // Comprobación si la intersección es en el radio
-      {
-        render::assign_ray(ray, distance_upper, cylinder.direction, cylinder.material);
+      render::vector const to_upper = upper_base - ray_origin;
+      double const lambda_upper = to_upper.scalar_product(axis_norm) / upper_den;
+
+      if (lambda_upper > MIN_DISTANCE) {
+        render::vector const intersec = ray_origin + ray.direction.scalar_multiply(lambda_upper);
+        double const dist_from_center = (intersec - upper_base).magnitude();
+
+        if (dist_from_center <= cylinder.r) {
+          render::assign_ray(ray, lambda_upper, axis_norm, cylinder.material);
+        }
       }
     }
+
+    // Base inferior
+    render::vector const axis_norm_inv = axis_norm.invert();
+    double const lower_den = ray.direction.scalar_product(axis_norm_inv);
     if (std::abs(lower_den) > MIN_DENOM) {
-      if (double const distance_lower = ray_lower_base.scalar_product(ray.direction) / lower_den;
-          distance_lower > 0 and
-          distance_lower < ray.distance and
-          (lower_base - ray.at(distance_lower)).magnitude() <= cylinder.r)
-      {
-        render::assign_ray(ray, distance_lower, cylinder.direction.invert(), cylinder.material);
+      render::vector const to_lower = lower_base - ray_origin;
+      double const lambda_lower = to_lower.scalar_product(axis_norm_inv) / lower_den;
+
+      if (lambda_lower > MIN_DISTANCE) {
+        render::vector const intersec = ray_origin + ray.direction.scalar_multiply(lambda_lower);
+        double const dist_from_center = (intersec - lower_base).magnitude();
+
+        if (dist_from_center <= cylinder.r) {
+          render::assign_ray(ray, lambda_lower, axis_norm_inv, cylinder.material);
+        }
       }
     }
   }
 
-}  // namespace
+}
 
 namespace objects {
-
   void cylinder::cylinder_intersections(std::vector<cylinder> const & cylinders, render::ray & ray,
-                                        render::vector const & pixel_pos) {
-    for (cylinder const & cylinder : cylinders) {
-      cylinder_curve(cylinder, ray, pixel_pos);
-      cylinder_bases(cylinder, ray, pixel_pos);
+                                        render::vector const & ray_origin) {
+    for (cylinder const & cyl : cylinders) {
+      cylinder_curve(cyl, ray, ray_origin);
+      cylinder_bases(cyl, ray, ray_origin);
     }
   }
-
-}  // namespace objects
+}

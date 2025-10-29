@@ -88,8 +88,7 @@ namespace {
     double r{0};
 
     stream >> x >> y >> z >> r >> ax >> ay >> az;
-    objects::cylinder obj{x, y, z, r};
-    obj.direction = render::vector{ax, ay, az};
+    objects::cylinder obj{x, y, z, r, render::vector{ax, ay, az}};
 
     if (stream.fail()) {
       util::log(std::cerr, std::format("Error: Invalid cylinder parameters\n{}", err));

@@ -2,51 +2,42 @@
 #include "shape.hpp"
 #include <cmath>
 #include <vector>
-
 #include "ray.hpp"
 #include "vector.hpp"
 
 namespace objects {
-
-  // Algoritmo de intersección rayo-esfera
   void sphere::sphere_intersect(std::vector<sphere> const & spheres, render::ray & ray,
-                                render::vector const & pixel_pos) {
+                                render::vector const & ray_origin) {
     for (sphere const & sph : spheres) {
-      render::vector const rc =
-          sph.coordinates -
-          pixel_pos;  // rc = C - Or (vector del origen del rayo al centro de la esfera)
-      double const a            = ray.direction.scalar_product(ray.direction);  // a = dr · dr
-      double const b            = 2.0 * ray.direction.scalar_product(rc);       // b = 2(dr · rc)
-      double const radius       = sph.r;
-      double const c            = rc.scalar_product(rc) - pow(radius, 2.0);  // c = rc · rc - r²
-      double const discriminant = pow(b, 2.0) - 4.0 * a * c;  // Discriminante: b² - 4ac
+      render::vector const rc = ray_origin - sph.coordinates;
+
+      double const a = ray.direction.scalar_product(ray.direction);
+      double const b = 2.0 * ray.direction.scalar_product(rc);
+      double const c = rc.scalar_product(rc) - sph.r * sph.r;
+      double const discriminant = b * b - 4.0 * a * c;
+
       if (discriminant < 0.0) {
-        continue;  // Si el discriminante es negativo, no hay intersección con esta esfera
-      }
-      // Calcular las dos posibles soluciones
-      double const sqrt_discriminant = std::sqrt(discriminant);
-      double const lambda1           = (-b - sqrt_discriminant) / (2.0 * a);
-      double const lambda2           = (-b + sqrt_discriminant) / (2.0 * a);
-      // Elegir la intersección más cercana que esté por encima del umbral
-      double lambda = -1.0;
-      if (lambda1 > 0) {
-        lambda = lambda1;
-      } else if (lambda2 > 0) {
-        lambda = lambda2;
-      }
-      if (lambda < MIN_DISTANCE) {
         continue;
       }
-      // Solo actualizar el rayo si esta intersección es más cercana que la actual
-      if (lambda < ray.distance) {
-        // Calcular la posición de la intersección: I = Or + dr·λ
-        render::vector const normal =
-            (ray.at(lambda) - sph.coordinates)
-                .scalar_division(radius);  // Vector normal: dn = (I - C) / r
-        // Actualizar el rayo con la nueva intersección más cercana
-        render::assign_ray(ray, lambda, normal, sph.material);
+
+      double const sqrt_discriminant = std::sqrt(discriminant);
+      double const lambda1 = (-b - sqrt_discriminant) / (2.0 * a);
+      double const lambda2 = (-b + sqrt_discriminant) / (2.0 * a);
+
+      double lambda = -1.0;
+      if (lambda1 > MIN_DISTANCE) {
+        lambda = lambda1;
+      } else if (lambda2 > MIN_DISTANCE) {
+        lambda = lambda2;
+      } else {
+        continue;
       }
+
+      // Calcular normal en el punto de intersección
+      render::vector const intersection_point = ray_origin + ray.direction.scalar_multiply(lambda);
+      render::vector const normal = (intersection_point - sph.coordinates).scalar_division(sph.r);
+
+      render::assign_ray(ray, lambda, normal, sph.material);
     }
   }
-
-}  // namespace objects
+}

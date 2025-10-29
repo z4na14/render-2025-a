@@ -13,7 +13,8 @@
 #include "color_aos.hpp"
 
 
-int main(int const argc, char const * argv[]) {
+int main(int const argc, char const * argv[])
+try {
   if (argc != 4) {
     util::log(
         std::cerr,
@@ -30,8 +31,12 @@ int main(int const argc, char const * argv[]) {
   parse::scene_context const scene = parse::parse_scenario(args.at(2));
 
   const render::pov pov{cfg};  // POV: Le sabes al POV
-  render::calculate_colors(pov, cfg/*, scene*/);
+  render::ray_trace(pov, cfg, scene);
 
   render::write_color(render::vector_aos, args.at(3),
     pov.tamanio_imagen.at(0), pov.tamanio_imagen.at(1));
+}
+
+catch (std::exception const & e) {
+  util::log(std::cerr, std::format("Exception in main: {}", e.what()));
 }

@@ -23,7 +23,7 @@ namespace objects {
 
     // Procesa todas las esferas y actualiza el rayo con la intersección más cercana
     static void sphere_intersect(std::vector<sphere> const & spheres, render::ray & ray,
-                                render::vector const & pixel_pos);
+                                render::vector const & ray_origin);
   };
 
 }  // namespace objects
