@@ -59,7 +59,7 @@ namespace {
   // Esta función calcula la nueva dirección del rayo si el material es metálico
   void reflexion_metal(render::ray & ray, parse::config cfg, parse::material mat) {
     double const diffussion = mat.parameters[3];  // El cuarto parametro del metal es la difusión
-    std::mt19937 const gen(cfg.material_rng_seed);
+    std::mt19937_64 gen(cfg.material_rng_seed);
     std::uniform_real_distribution<double> distrib(-diffussion,
                                                    diffussion);  // Generación del número aleatorio
     render::vector const diffussion_vec{distrib(gen), distrib(gen), distrib(gen)};
@@ -71,7 +71,7 @@ namespace {
 
   // Esta función calcula la nueva dirección del rayo si el material es mate
   void reflexion_mate(render::ray & ray, parse::config cfg) {
-    std::mt19937 gen(cfg.material_rng_seed);
+    std::mt19937_64 gen(cfg.material_rng_seed);
     std::uniform_real_distribution<double> distrib(-1.0, 1.0);  // Generación del número aleatorio
     render::vector norm = ray.normal;
     norm.x += distrib(gen);
