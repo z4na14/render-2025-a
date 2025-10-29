@@ -84,18 +84,18 @@ namespace {
   }
 
   void reflexion_refractivo(render::ray rayo, parse::material material) {
-    double refr             = material.parameters[0];
-    render::vector unit_dir = rayo.direction.normalize();
-    double cos              = std::min(unit_dir.invert().scalar_product(rayo.normal), 1.0);
-    double sin              = std::sqrt(1 - std::pow(cos, 2));
-    double refr_correct     = (rayo.outwards) ? refr : 1 / refr;
+    double const refr             = material.parameters[0];
+    render::vector const unit_dir = rayo.direction.normalize();
+    double const cos              = std::min(unit_dir.invert().scalar_product(rayo.normal), 1.0);
+    double const sin              = std::sqrt(1 - std::pow(cos, 2));
+    double const refr_correct     = (rayo.outwards) ? refr : 1 / refr;
     if (refr_correct * sin > 1) {
-      render::vector aux = rayo.normal.scalar_multiply(unit_dir.scalar_product(rayo.normal));
-      rayo.direction     = unit_dir - aux;
+      render::vector const aux = rayo.normal.scalar_multiply(unit_dir.scalar_product(rayo.normal));
+      rayo.direction           = unit_dir - aux;
     } else {
-      render::vector u =
+      render::vector const u =
           (unit_dir + rayo.normal.scalar_multiply(cos)).scalar_multiply(refr_correct);
-      render::vector v =
+      render::vector const v =
           rayo.normal.scalar_multiply(std::sqrt(std::abs(1 - std::pow(u.magnitude(), 2)))).invert();
       rayo.direction = u + v;
     }
@@ -129,11 +129,9 @@ namespace render {
         for (int n_ray = 0; n_ray < cfg.samples_per_pixel; ++n_ray) {
           std::mt19937_64 gen(pov.semilla);
           std::uniform_real_distribution<double> distrib(-0.5, 0.5);
-          double const random_x  = distrib(gen);  // Generación del número aleatorio
-          double const random_y  = distrib(gen);
           vector const pixel_pos = pov.origen +
-                                   delta_x.scalar_multiply(col + random_x) +
-                                   delta_y.scalar_multiply(fila + random_y);
+                                   delta_x.scalar_multiply(col + distrib(gen)) +
+                                   delta_y.scalar_multiply(fila + distrib(gen));
 
           vector const ray_dir_unnorm = pixel_pos - pov.posicion;
           vector const ray_dir        = ray_dir_unnorm.normalize();
