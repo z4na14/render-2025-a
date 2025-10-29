@@ -4,14 +4,11 @@
 
 #include <numbers>
 
-
 namespace render {
 
   // Funcion para calcular la magnitud de un vector
   double vector::magnitude() const {
-    return std::sqrt(std::pow(x, 2) +
-                     std::pow(y, 2) +
-                     std::pow(z, 2));
+    return std::sqrt(std::pow(x, 2) + std::pow(y, 2) + std::pow(z, 2));
   }
 
   // Funcion para devolver un vector normalizado
@@ -40,6 +37,10 @@ namespace render {
     return x == other.x and y == other.y and z == other.z;
   }
 
+  vector vector::operator*(vector const & other) const {
+    return vector{x * other.x, y * other.y, z * other.z};
+  }
+
   // Funcion que devuelve el resultado de multiplicar un vector por un escalar
   vector vector::scalar_multiply(double const scalar) const {
     return vector{x * scalar, y * scalar, z * scalar};
@@ -63,8 +64,9 @@ namespace render {
 }  // namespace render
 
 namespace util {
-  double get_radians(double const degrees){
-    return degrees * std::numbers::pi/180.0;
+
+  double get_radians(double const degrees) {
+    return degrees * std::numbers::pi / 180.0;
   }
 
-}
+}  // namespace util

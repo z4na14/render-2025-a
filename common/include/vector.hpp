@@ -9,7 +9,8 @@ namespace render {
     double x, y, z;
 
     vector(double const cx, double const cy, double const cz) : x{cx}, y{cy}, z{cz} { }
-    vector(): x{0}, y{0}, z{0} { }
+
+    vector() : x{0}, y{0}, z{0} { }
 
     // Función que devuelve la magnitud del vector
     [[nodiscard]] double magnitude() const;
@@ -27,6 +28,8 @@ namespace render {
     [[nodiscard]] vector operator-(vector const & other) const;
 
     [[nodiscard]] bool operator==(vector const & other) const;
+
+    [[nodiscard]] vector operator*(vector const & other) const;
 
     // Función que devuelve el resultado de multiplicar las coordenadas del vector por un escalar
     [[nodiscard]] vector scalar_multiply(double scalar) const;
