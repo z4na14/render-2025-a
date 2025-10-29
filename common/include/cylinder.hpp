@@ -28,8 +28,8 @@ namespace objects {
 
     [[nodiscard]] static render::vector perpendicular(render::vector const & a,
                                                       render::vector const & b) {
-      render::vector const vec = a.cross_product(b);
-      return a - vec.cross_product(a);
+      double const vec = a.scalar_product(b);
+      return a - a.scalar_multiply(vec);
     }
 
     cylinder(double const dx, double const dy, double const dz, double const dr):

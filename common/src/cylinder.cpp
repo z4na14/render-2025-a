@@ -9,11 +9,11 @@
 namespace {
 
   bool intersection_valid(render::vector const & intersec, objects::cylinder const & cyl) {
-    double const inter =
-        cyl.direction.scalar_product((intersec - cyl.coordinates).cross_product(cyl.direction));
+    render::vector const inter =
+        cyl.direction.scalar_multiply((intersec - cyl.coordinates).scalar_product(cyl.direction));
     // El punto de intersección está dentro del cilindro si 'inter' no supera la mitad de la
     // magnitud
-    return inter <= cyl.direction.magnitude() / 2;
+    return inter.magnitude() <= cyl.direction.magnitude() / 2;
   }
 
   void cylinder_curve(objects::cylinder const & cylinder, render::ray & ray,
@@ -22,9 +22,9 @@ namespace {
     double const a  = std::pow(
         objects::cylinder::perpendicular(ray.direction, cylinder.direction).magnitude(), 2);
     render::vector const rc = pixel_pos - cylinder.coordinates;
-    double const b =
-        objects::cylinder::perpendicular(rc, cylinder.direction)
-            .scalar_product(objects::cylinder::perpendicular(ray.direction, cylinder.direction));
+    double const b          = 2 * objects::cylinder::perpendicular(rc, cylinder.direction)
+                             .scalar_product(objects::cylinder::perpendicular(ray.direction,
+                                                                              cylinder.direction));
     double const c =
         std::pow(objects::cylinder::perpendicular(rc, cylinder.direction).magnitude(), 2) -
         cylinder.r;
