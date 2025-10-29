@@ -7,8 +7,7 @@
 
 namespace render {
 
-  void calculate_colors(pov const & pov, parse::config const & cfg,
-                        parse::scene_context const & scene);
+  void ray_trace(pov const & pov, parse::config const & cfg, parse::scene_context const & scene);
 
   void save_color(double r, double g, double b, double inv_gamma);
 

@@ -10,6 +10,7 @@
 
 namespace parse {
 
+  // Este struct contiene las estructuras de datos necesarias para el raytrace
   struct scene_context {
     std::vector<objects::sphere> spheres;
     std::vector<objects::cylinder> cylinders;
