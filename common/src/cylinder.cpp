@@ -69,7 +69,7 @@ namespace {
     render::vector const ray_lower_base = lower_base - pixel_pos;
     // Calcula denominadores para comparar con el mínimo
     double const upper_den = ray.direction.scalar_product(cylinder.direction);
-    double const lower_den = ray.direction.scalar_product(cylinder.direction.scalar_multiply(-1));
+    double const lower_den = ray.direction.scalar_product(cylinder.direction.invert());
     // Comprueba los valores para actualizar parametros del rayo
     if (std::abs(upper_den) > MIN_DENOM) {
       if (double const distance_upper = ray_upper_base.scalar_product(ray.direction) / upper_den;
@@ -87,8 +87,7 @@ namespace {
           distance_lower < ray.distance and
           (lower_base - ray.at(distance_lower)).magnitude() <= cylinder.r)
       {
-        render::assign_ray(ray, distance_lower, cylinder.direction.scalar_multiply(-1),
-                           cylinder.material);
+        render::assign_ray(ray, distance_lower, cylinder.direction.invert(), cylinder.material);
       }
     }
   }

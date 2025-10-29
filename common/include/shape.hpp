@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+constexpr double MIN_DISTANCE = 1e-3;
+
 namespace parse {
 
   struct material {

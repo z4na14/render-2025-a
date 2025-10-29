@@ -6,12 +6,6 @@
 #include "ray.hpp"
 #include "vector.hpp"
 
-namespace {
-
-  constexpr double MIN_DISTANCE = 1e-3;
-
-}  // namespace
-
 namespace objects {
 
   // Algoritmo de intersección rayo-esfera
@@ -35,9 +29,9 @@ namespace objects {
       double const lambda2           = (-b + sqrt_discriminant) / (2.0 * a);
       // Elegir la intersección más cercana que esté por encima del umbral
       double lambda = -1.0;
-      if (lambda1 > MIN_DISTANCE) {
+      if (lambda1 > 0) {
         lambda = lambda1;
-      } else if (lambda2 > MIN_DISTANCE) {
+      } else if (lambda2 > 0) {
         lambda = lambda2;
       }
       if (lambda < MIN_DISTANCE) {
@@ -45,10 +39,9 @@ namespace objects {
       }
       // Solo actualizar el rayo si esta intersección es más cercana que la actual
       if (lambda < ray.distance) {
-        render::vector const hit_position =
-            ray.at(lambda);  // Calcular la posición de la intersección: I = Or + dr·λ
+        // Calcular la posición de la intersección: I = Or + dr·λ
         render::vector const normal =
-            (hit_position - sph.coordinates)
+            (ray.at(lambda) - sph.coordinates)
                 .scalar_division(radius);  // Vector normal: dn = (I - C) / r
         // Actualizar el rayo con la nueva intersección más cercana
         render::assign_ray(ray, lambda, normal, sph.material);
