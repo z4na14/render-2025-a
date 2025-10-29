@@ -1,13 +1,16 @@
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <gsl/gsl>
 #include <iostream>
+#include <random>
 
 #include "config.hpp"
 #include "logging.hpp"
 #include "pov.hpp"
+#include "ray.hpp"
 #include "ray_trace.hpp"
 /*#include "sphere.hpp"
 #include "cylinder.hpp"
@@ -21,8 +24,9 @@ int constexpr GRAD_NORM_VAL = 1'000;
 
 namespace {
 
-  void precalculate_background_gradient(parse::config const & cfg, std::array<render::vector,
-    GRAD_NORM_VAL * 2 + 1> & background_gradient) {
+  void precalculate_background_gradient(
+      parse::config const & cfg,
+      std::array<render::vector, GRAD_NORM_VAL * 2 + 1> & background_gradient) {
     constexpr size_t iter_max_val = static_cast<size_t>(GRAD_NORM_VAL) * 2 + 1;
     for (size_t i = 0; i < iter_max_val; ++i) {
       double const d_y          = gsl::narrow_cast<double>(i) / GRAD_NORM_VAL - 1.0;
@@ -32,8 +36,8 @@ namespace {
     }
   }
 
-  [[nodiscard]] render::vector get_background_color(double dir_y, std::array<render::vector,
-    GRAD_NORM_VAL * 2 + 1> const & background_gradient) {
+  [[nodiscard]] render::vector get_background_color(
+      double dir_y, std::array<render::vector, GRAD_NORM_VAL * 2 + 1> const & background_gradient) {
     // Clamp dir_y al rango [-1, 1]
     dir_y = std::clamp(dir_y, -1.0, 1.0);
 
@@ -47,6 +51,24 @@ namespace {
 
 namespace render {
 
+  std::array<double, 3> reflexion_mate(render::ray rayo) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_real_distribution<double> distrib(-1.0, 1.0);
+    double random_value = distrib(gen);  // Generación del número aleatorio
+    vector norm         = rayo.normal;
+    norm.x += random_value;
+    norm.y += random_value;
+    norm.z += random_value;
+    double comp_val = std::pow(10, -8);
+    if (norm.x > comp_val and norm.y > comp_val and norm.z > comp_val) {
+      rayo.direction = norm;
+    } else {
+      rayo.direction = rayo.normal;
+    }
+    return
+  }
+
   void calculate_colors(pov const & pov, parse::config const & cfg/*,
                         parse::scene_context scene*/) {
     // Precalculate gradient values
@@ -57,8 +79,8 @@ namespace render {
                                      pov.tamanio_imagen[1]));
     util::log(std::cout, std::format("Posición cámara: ({}, {}, {})", pov.posicion.x,
                                      pov.posicion.y, pov.posicion.z));
-    util::log(std::cout, std::format("Origen ventana: ({}, {}, {})", pov.origen.x,
-                                     pov.origen.y, pov.origen.z));
+    util::log(std::cout, std::format("Origen ventana: ({}, {}, {})", pov.origen.x, pov.origen.y,
+                                     pov.origen.z));
 
     vector const delta_x = pov.vector_ph.scalar_division(pov.tamanio_imagen[0]);
     vector const delta_y = pov.vector_pv.scalar_division(pov.tamanio_imagen[1]);
