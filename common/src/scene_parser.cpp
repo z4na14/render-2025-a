@@ -12,7 +12,6 @@
 #include "scenario.hpp"
 #include "sphere.hpp"
 
-// TODO cambiar errores y logging.hpp
 std::unordered_map<std::string, int> const parameters = {
   // Unordered map con el número total de argumentos esperados
   {     "metal", 6},
@@ -26,7 +25,7 @@ namespace {
 
   // Esta función devuelve el número de parametros esperados para los componentes
   int expected_param(std::string const & name) {
-    auto found = parameters.find(name);
+    auto const found = parameters.find(name);
     return found->second;
   }
 
@@ -40,7 +39,7 @@ namespace {
     (void) err;  // Evitar el error de variable sin usar cuando estamos en modo Release
 
     while (temp_stream >> aux) {
-      counter++;
+      ++counter;
     }
 
     if (counter < num) {  // Datos insuficientes
@@ -88,9 +87,8 @@ namespace {
     double az{0};
     double r{0};
 
-    stream >> x >> y >> z >> ax >> ay >> az >> r;
-    objects::cylinder obj{x, y, z, r};
-    obj.direction = render::vector{ax, ay, az};
+    stream >> x >> y >> z >> r >> ax >> ay >> az;
+    objects::cylinder obj{x, y, z, r, render::vector{ax, ay, az}};
 
     if (stream.fail()) {
       util::log(std::cerr, std::format("Error: Invalid cylinder parameters\n{}", err));
@@ -107,7 +105,7 @@ namespace {
       objects::sphere obj = parse_sphere(stream, err);
       std::string mat_name;  // mat_name = nombre del material
       stream >> mat_name;
-      auto search = scene_ctx.materials.find(mat_name);
+      auto const search = scene_ctx.materials.find(mat_name);
 
       if (search == scene_ctx.materials.end()) {  // Comprueba si existe el material
         util::log(std::cerr, std::format("Error: Material not found [{}]\n{}", mat_name, err));

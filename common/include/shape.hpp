@@ -1,9 +1,11 @@
 #ifndef SHAPE_HPP
 #define SHAPE_HPP
 
+#include "vector.hpp"
 #include <string>
 #include <vector>
 
+constexpr double MIN_DISTANCE = 1e-3;
 
 namespace parse {
 
@@ -11,27 +13,23 @@ namespace parse {
     std::string type;
     std::vector<double> parameters;
 
-    material() { parameters.reserve(4); }  // Default constructor
+    explicit material(std::string type_d) : type{std::move(type_d)} { parameters.reserve(4); }
 
-    material(std::string type) : type{std::move(type)} { parameters.reserve(4); }
+    material() : type{"matte"} { parameters.reserve(4); }  // Default constructor
   };
 
-}
+}  // namespace parse
 
 namespace objects {
 
-  class shape {
-  protected:
-    double x, y, z;
+  struct shape {
+    render::vector coordinates;
 
-  public:
     parse::material material;
 
-    shape(const double dx, const double dy, const double dz):
-      x(dx), y(dy), z(dz) {}
-    void print_coords();
+    shape(double const dx, double const dy, double const dz) : coordinates{dx, dy, dz} { }
   };
 
-}
+}  // namespace objects
 
-#endif // SHAPE_HPP
+#endif  // SHAPE_HPP
