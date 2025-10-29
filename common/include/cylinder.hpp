@@ -40,13 +40,8 @@ namespace objects {
       }
     }
 
-    static void cylinder_bases(std::vector<cylinder> const & cylinders, render::ray & ray,
-                               render::vector const & pixel_pos);
-
-    static void cylinder_curve(std::vector<cylinder> const & cylinders, render::ray & rayo,
-                                render::vector const & pixel_pos);
-
-    static bool intersection_valid(render::vector const & intersec, cylinder const & cyl);
+    static void cylinder_intersections(std::vector<cylinder> const & cylinders, render::ray & ray,
+                                       render::vector const & pixel_pos);
   };
 
 }  // namespace objects

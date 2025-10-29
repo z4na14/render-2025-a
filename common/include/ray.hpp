@@ -13,9 +13,10 @@ namespace render {
     bool intersection;         // Indica si hay intersección
     double distance;           // Distancia del objeto antes del rebote
     parse::material material;  // Material del objeto con el que rebota
+    int depth;                 // Número de rebotes del rayo
 
-    ray(vector const & o, vector const & d, bool const i, double const u)
-        : origin{o}, direction{d}, intersection(i), distance(u) { }
+    ray(vector const & o, vector const & d, bool const i, double const u, int p)
+        : origin{o}, direction{d}, intersection(i), distance(u), depth(p) { }
 
     // Origen del siguiente rayo, es el punto de intersección
     [[nodiscard]] vector at(double const lambda) const {
