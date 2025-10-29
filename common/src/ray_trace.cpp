@@ -63,7 +63,7 @@ namespace {
                                                    diffussion);  // Generación del número aleatorio
     render::vector const diffussion_vec{distrib(gen), distrib(gen), distrib(gen)};
     render::vector const norm      = ray.normal;
-    render::vector const aux_vec   = ray.direction.cross_product(norm).cross_product(norm);
+    render::vector const aux_vec   = norm.scalar_multiply(ray.direction.scalar_product(norm));
     render::vector const init_refr = ray.direction - aux_vec.scalar_multiply(2);
     ray.direction                  = init_refr.normalize() + diffussion_vec;
   }
@@ -80,6 +80,24 @@ namespace {
       ray.direction = norm;
     } else {
       ray.direction = ray.normal;
+    }
+  }
+
+  void reflexion_refractivo(render::ray rayo, parse::material material) {
+    double refr             = material.parameters[0];
+    render::vector unit_dir = rayo.direction.normalize();
+    double cos              = std::min(unit_dir.invert().scalar_product(rayo.normal), 1.0);
+    double sin              = std::sqrt(1 - std::pow(cos, 2));
+    double refr_correct     = (rayo.outwards) ? refr : 1 / refr;
+    if (refr_correct * sin > 1) {
+      render::vector aux = rayo.normal.scalar_multiply(unit_dir.scalar_product(rayo.normal));
+      rayo.direction     = unit_dir - aux;
+    } else {
+      render::vector u =
+          (unit_dir + rayo.normal.scalar_multiply(cos)).scalar_multiply(refr_correct);
+      render::vector v =
+          rayo.normal.scalar_multiply(std::sqrt(std::abs(1 - std::pow(u.magnitude(), 2)))).invert();
+      rayo.direction = u + v;
     }
   }
 

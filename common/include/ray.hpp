@@ -9,11 +9,12 @@ namespace render {
   int constexpr GRAD_NORM_VAL = 1'000;
 
   struct ray {
-    vector origin;             // Origen del rayo (Or)
-    vector direction;          // Dirección del rayo (dr)
-    vector normal;             // Normal a la superficie de intersección
-    bool intersection;         // Indica si hay intersección
-    double distance;           // Distancia del objeto antes del rebote
+    vector origin;      // Origen del rayo (Or)
+    vector direction;   // Dirección del rayo (dr)
+    vector normal;      // Normal a la superficie de intersección
+    bool outwards{};    // Indica si la dirección del nuevo rayo es hacia dentro o hacia afuera
+    bool intersection;  // Indica si hay intersección
+    double distance;    // Distancia del objeto antes del rebote
     parse::material material;  // Material del objeto con el que rebota
     int depth;                 // Número de rebotes del rayo
     std::array<render::vector, GRAD_NORM_VAL * 2 + 1>
