@@ -1,54 +1,83 @@
 #ifndef RENDER_VECTOR_HPP
 #define RENDER_VECTOR_HPP
 
-#include <array>
+#include <cmath>
+#include <numbers>
 
 namespace render {
 
   struct vector {
     double x, y, z;
 
-    vector(double const cx, double const cy, double const cz) : x{cx}, y{cy}, z{cz} { }
+    // Optimización: constexpr para constructor
+    constexpr vector(double const cx, double const cy, double const cz) : x{cx}, y{cy}, z{cz} { }
 
-    vector() : x{0}, y{0}, z{0} { }
+    constexpr vector() : x{0}, y{0}, z{0} { }
 
-    // Función que devuelve la magnitud del vector
-    [[nodiscard]] double magnitude() const;
+    // Optimización: marcar funciones pequeñas como inline
+    [[nodiscard]] double magnitude() const {
+      return std::sqrt(x * x + y * y + z * z);
+    }
 
-    // Función que devuelve el vector normalizado
-    [[nodiscard]] vector normalize() const;
+    // Optimización: función para magnitud al cuadrado (evita sqrt)
+    [[nodiscard]] constexpr double magnitude_squared() const {
+      return x * x + y * y + z * z;
+    }
 
-    // Función que devuelve el vector multiplicado por -1
-    [[nodiscard]] vector invert() const;
+    [[nodiscard]] vector normalize() const {
+      double const inv_mag = 1.0 / std::sqrt(x * x + y * y + z * z);
+      return vector{x * inv_mag, y * inv_mag, z * inv_mag};
+    }
 
-    // Función que devuelve la suma de dos vectores
-    [[nodiscard]] vector operator+(vector const & other) const;
+    [[nodiscard]] constexpr vector invert() const {
+      return vector{-x, -y, -z};
+    }
 
-    // Función que devuelve la resta de dos vectores
-    [[nodiscard]] vector operator-(vector const & other) const;
+    [[nodiscard]] constexpr vector operator+(vector const & other) const {
+      return vector{x + other.x, y + other.y, z + other.z};
+    }
 
-    [[nodiscard]] bool operator==(vector const & other) const;
+    [[nodiscard]] constexpr vector operator-(vector const & other) const {
+      return vector{x - other.x, y - other.y, z - other.z};
+    }
 
-    [[nodiscard]] vector operator*(vector const & other) const;
+    [[nodiscard]] constexpr bool operator==(vector const & other) const {
+      return x == other.x and y == other.y and z == other.z;
+    }
 
-    // Función que devuelve el resultado de multiplicar las coordenadas del vector por un escalar
-    [[nodiscard]] vector scalar_multiply(double scalar) const;
+    [[nodiscard]] constexpr vector operator*(vector const & other) const {
+      return vector{x * other.x, y * other.y, z * other.z};
+    }
 
-    // Función que devuelve el resultado de dividir las coordenadas del vector entre un escalar
-    [[nodiscard]] vector scalar_division(double scalar) const;
+    [[nodiscard]] constexpr vector scalar_multiply(double scalar) const {
+      return vector{x * scalar, y * scalar, z * scalar};
+    }
 
-    // Función que devuelve el producto escalar de dos vectores
-    [[nodiscard]] double scalar_product(vector const & other) const;
+    [[nodiscard]] vector scalar_division(double scalar) const {
+      double const inv_scalar = 1.0 / scalar;
+      return vector{x * inv_scalar, y * inv_scalar, z * inv_scalar};
+    }
 
-    // Función que devuelve el producto vectorial de dos vectores
-    [[nodiscard]] vector cross_product(vector const & other) const;
+    [[nodiscard]] constexpr double scalar_product(vector const & other) const {
+      return x * other.x + y * other.y + z * other.z;
+    }
+
+    [[nodiscard]] constexpr vector cross_product(vector const & other) const {
+      return vector{
+        y * other.z - z * other.y,
+        z * other.x - x * other.z,
+        x * other.y - y * other.x
+      };
+    }
   };
 
 }  // namespace render
 
 namespace util {
 
-  double get_radians(double degrees);
+  constexpr double get_radians(double const degrees) {
+    return degrees * std::numbers::pi / 180.0;
+  }
 
 }
 

@@ -1,5 +1,8 @@
 #ifndef RAY_HPP
 #define RAY_HPP
+
+#include <array>
+
 #include "shape.hpp"
 #include "vector.hpp"
 

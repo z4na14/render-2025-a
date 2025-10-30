@@ -1,5 +1,4 @@
 set(COMMON_SRC_FILES 
-  "${CMAKE_SOURCE_DIR}/common/src/vector.cpp"
   "${CMAKE_SOURCE_DIR}/common/src/scene_parser.cpp"
   "${CMAKE_SOURCE_DIR}/common/src/config_parser.cpp"
   "${CMAKE_SOURCE_DIR}/common/src/pov.cpp"
