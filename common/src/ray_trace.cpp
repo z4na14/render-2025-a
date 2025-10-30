@@ -19,7 +19,7 @@
 namespace {
 
   [[nodiscard]] render::vector random_in_unit_sphere(std::mt19937_64 & gen) {
-    std::uniform_real_distribution<double> distrib(-1.0, 1.0);
+    std::uniform_real_distribution distrib(-1.0, 1.0);
     while (true) {
       render::vector p{distrib(gen), distrib(gen), distrib(gen)};
       // p.scalar_product(p) es la magnitud al cuadrado
@@ -57,7 +57,8 @@ namespace {
     objects::cylinder::cylinder_intersections(cylinders, ray, ray_origin);
   }
 
-  void reflexion_metal(render::ray & ray, parse::material const & mat, std::mt19937_64 & gen) {
+  // Función sobrecargada para reflejos sobre materiales metálicos
+  render::vector get_reflectance(render::ray & ray, parse::material const & mat, std::mt19937_64 & gen) {
     double const diffussion = mat.parameters[3];
     std::uniform_real_distribution distrib(-diffussion, diffussion);
     render::vector const diffussion_vec{distrib(gen), distrib(gen), distrib(gen)};
@@ -65,9 +66,13 @@ namespace {
     render::vector const aux_vec   = norm.scalar_multiply(ray.direction.scalar_product(norm));
     render::vector const init_refr = ray.direction - aux_vec.scalar_multiply(2.0);
     ray.direction                  = init_refr.normalize() + diffussion_vec;
+
+    return render::vector{ray.material.parameters[0], ray.material.parameters[1],
+                                   ray.material.parameters[2]};
   }
 
-  void reflexion_mate(render::ray & ray, std::mt19937_64 & gen) {
+  // Función sobrecargada para materiales mate
+  render::vector get_reflectance(render::ray & ray, std::mt19937_64 & gen) {
     render::vector const scatter_direction = ray.normal + random_in_unit_sphere(gen);
 
     if (constexpr double comp_val = 1e-8; std::abs(scatter_direction.x) < comp_val and
@@ -78,9 +83,12 @@ namespace {
     } else {
       ray.direction = scatter_direction.normalize();
     }
+
+    return render::vector{ray.material.parameters[0], ray.material.parameters[1],
+                                   ray.material.parameters[2]};
   }
 
-  bool reflexion_refractivo(render::ray & rayo, parse::material const & material) {
+  bool get_reflectance(render::ray & rayo, parse::material const & material) {
     double const refr             = material.parameters[0];
     render::vector const unit_dir = rayo.direction.normalize();
     double const cos_theta        = std::min(unit_dir.invert().scalar_product(rayo.normal), 1.0);
@@ -120,22 +128,17 @@ namespace {
     // Hay intersección: preparar para siguiente rebote
     ray.depth -= 1;
 
-    // CRÍTICO: Actualizar origen al punto de intersección DESPUÉS de calcular intersecciones
+    // Actualizar origen al punto de intersección DESPUÉS de calcular intersecciones
     render::vector const new_origin = ray.at(ray.distance);
-
-    render::vector reflectance{1.0, 1.0, 1.0};
+    render::vector reflectance;
     bool did_refract = false;  // Flag para saber si se refractó
 
     if (ray.material.type == "matte") {
-      reflexion_mate(ray, gen);
-      reflectance = render::vector{ray.material.parameters[0], ray.material.parameters[1],
-                                   ray.material.parameters[2]};
+      reflectance = get_reflectance(ray, gen);
     } else if (ray.material.type == "metal") {
-      reflexion_metal(ray, ray.material, gen);
-      reflectance = render::vector{ray.material.parameters[0], ray.material.parameters[1],
-                                   ray.material.parameters[2]};
+      reflectance = get_reflectance(ray, ray.material, gen);
     } else if (ray.material.type == "refractive") {
-      did_refract = reflexion_refractivo(ray, ray.material);  // Captura si refractó o reflejó (TIR)
+      did_refract = get_reflectance(ray, ray.material);  // Captura si refractó o reflejó (TIR)
       reflectance = render::vector{1.0, 1.0, 1.0};
     }
 
