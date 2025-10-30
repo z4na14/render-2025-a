@@ -24,7 +24,7 @@ namespace {
       render::vector p{distrib(gen), distrib(gen), distrib(gen)};
       // p.scalar_product(p) es la magnitud al cuadrado
       if (p.scalar_product(p) >= 1.0) {
-        continue; // Si está fuera de la esfera, reintenta
+        continue;  // Si está fuera de la esfera, reintenta
       }
       return p;
     }
@@ -35,8 +35,8 @@ namespace {
       std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> & background_gradient) {
     constexpr size_t iter_max_val = static_cast<size_t>(render::GRAD_NORM_VAL) * 2 + 1;
     for (size_t i = 0; i < iter_max_val; ++i) {
-      double const d_y = gsl::narrow_cast<double>(i) / render::GRAD_NORM_VAL - 1.0;
-      double const m = (d_y + 1.0) / 2.0;
+      double const d_y          = gsl::narrow_cast<double>(i) / render::GRAD_NORM_VAL - 1.0;
+      double const m            = (d_y + 1.0) / 2.0;
       background_gradient.at(i) = cfg.background_light_color.scalar_multiply(1.0 - m) +
                                   cfg.background_dark_color.scalar_multiply(m);
     }
@@ -45,7 +45,7 @@ namespace {
   [[nodiscard]] render::vector get_background_color(
       double dir_y,
       std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const & background_gradient) {
-    dir_y = std::clamp(dir_y, -1.0, 1.0);
+    dir_y             = std::clamp(dir_y, -1.0, 1.0);
     auto const y_grad = static_cast<size_t>((dir_y + 1.0) * render::GRAD_NORM_VAL);
     return background_gradient.at(y_grad);
   }
@@ -61,40 +61,40 @@ namespace {
     double const diffussion = mat.parameters[3];
     std::uniform_real_distribution distrib(-diffussion, diffussion);
     render::vector const diffussion_vec{distrib(gen), distrib(gen), distrib(gen)};
-    render::vector const norm = ray.normal;
-    render::vector const aux_vec = norm.scalar_multiply(ray.direction.scalar_product(norm));
+    render::vector const norm      = ray.normal;
+    render::vector const aux_vec   = norm.scalar_multiply(ray.direction.scalar_product(norm));
     render::vector const init_refr = ray.direction - aux_vec.scalar_multiply(2.0);
-    ray.direction = init_refr.normalize() + diffussion_vec;
+    ray.direction                  = init_refr.normalize() + diffussion_vec;
   }
 
   void reflexion_mate(render::ray & ray, std::mt19937_64 & gen) {
-    const render::vector scatter_direction = ray.normal + random_in_unit_sphere(gen);
+    render::vector const scatter_direction = ray.normal + random_in_unit_sphere(gen);
 
-    if (constexpr double comp_val = 1e-8 ;
-        std::abs(scatter_direction.x) < comp_val and
-        std::abs(scatter_direction.y) < comp_val and
-        std::abs(scatter_direction.z) < comp_val) {
+    if (constexpr double comp_val = 1e-8; std::abs(scatter_direction.x) < comp_val and
+                                          std::abs(scatter_direction.y) < comp_val and
+                                          std::abs(scatter_direction.z) < comp_val)
+    {
       ray.direction = ray.normal;
-        } else {
-          ray.direction = scatter_direction.normalize();
-        }
+    } else {
+      ray.direction = scatter_direction.normalize();
+    }
   }
 
   bool reflexion_refractivo(render::ray & rayo, parse::material const & material) {
-    double const refr = material.parameters[0];
+    double const refr             = material.parameters[0];
     render::vector const unit_dir = rayo.direction.normalize();
-    double const cos_theta = std::min(unit_dir.invert().scalar_product(rayo.normal), 1.0);
-    double const sin_theta = std::sqrt(1.0 - cos_theta * cos_theta);
-    double const refr_correct = (rayo.outwards) ? (1.0 / refr) : refr;
+    double const cos_theta        = std::min(unit_dir.invert().scalar_product(rayo.normal), 1.0);
+    double const sin_theta        = std::sqrt(1.0 - cos_theta * cos_theta);
+    double const refr_correct     = (rayo.outwards) ? (1.0 / refr) : refr;
     if (refr_correct * sin_theta > 1.0) {
       render::vector const aux = rayo.normal.scalar_multiply(unit_dir.scalar_product(rayo.normal));
-      rayo.direction = unit_dir - aux.scalar_multiply(2.0);
+      rayo.direction           = unit_dir - aux.scalar_multiply(2.0);
 
       return false;
     }
 
     render::vector const u =
-          (unit_dir + rayo.normal.scalar_multiply(cos_theta)).scalar_multiply(refr_correct);
+        (unit_dir + rayo.normal.scalar_multiply(cos_theta)).scalar_multiply(refr_correct);
     render::vector const v =
         rayo.normal.scalar_multiply(-std::sqrt(std::abs(1.0 - u.magnitude() * u.magnitude())));
     rayo.direction = u + v;
@@ -124,31 +124,44 @@ namespace {
     render::vector const new_origin = ray.at(ray.distance);
 
     render::vector reflectance{1.0, 1.0, 1.0};
-    bool did_refract = false; // Flag para saber si se refractó
+    bool did_refract = false;  // Flag para saber si se refractó
 
     if (ray.material.type == "matte") {
       reflexion_mate(ray, gen);
-      reflectance = render::vector{ray.material.parameters[0],
-                                  ray.material.parameters[1],
-                                  ray.material.parameters[2]};
+      reflectance = render::vector{ray.material.parameters[0], ray.material.parameters[1],
+                                   ray.material.parameters[2]};
     } else if (ray.material.type == "metal") {
       reflexion_metal(ray, ray.material, gen);
-      reflectance = render::vector{ray.material.parameters[0],
-                                  ray.material.parameters[1],
-                                  ray.material.parameters[2]};
+      reflectance = render::vector{ray.material.parameters[0], ray.material.parameters[1],
+                                   ray.material.parameters[2]};
     } else if (ray.material.type == "refractive") {
-      did_refract = reflexion_refractivo(ray, ray.material); // Captura si refractó o reflejó (TIR)
+      did_refract = reflexion_refractivo(ray, ray.material);  // Captura si refractó o reflejó (TIR)
       reflectance = render::vector{1.0, 1.0, 1.0};
     }
 
-    if (did_refract and ray.outwards) {
-      ray.origin = new_origin - ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
+    // Determinar el offset basado en el tipo de interacción
+    if (ray.material.type == "refractive" and did_refract) {
+      // Refracción: el rayo cambia de medio
+      if (ray.outwards) {
+        // Rayo entrando al material → offset hacia adentro
+        ray.origin = new_origin - ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
+      } else {
+        // Rayo saliendo del material → offset hacia afuera
+        ray.origin = new_origin + ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
+      }
     } else {
-      ray.origin = new_origin + ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
+      // Reflexión (mate, metal, o TIR en refractivo): el rayo permanece en el mismo medio
+      if (ray.outwards) {
+        // Rayo vino de fuera → continúa fuera
+        ray.origin = new_origin + ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
+      } else {
+        // Rayo vino de dentro → continúa dentro
+        ray.origin = new_origin - ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
+      }
     }
 
     ray.intersection = false;
-    ray.distance = 1e8;
+    ray.distance     = 1e8;
 
     // Llamada recursiva
     render::vector const reflected_color = calculate_colors(scene, ray, gen);
@@ -157,7 +170,7 @@ namespace {
     return reflected_color * reflectance;
   }
 
-}
+}  // namespace
 
 namespace render {
 
@@ -182,7 +195,7 @@ namespace render {
                                    delta_y.scalar_multiply(fila + distrib(gen_pixel));
 
           vector const ray_dir_unnorm = pixel_pos - pov.posicion;
-          vector const ray_dir = ray_dir_unnorm.normalize();
+          vector const ray_dir        = ray_dir_unnorm.normalize();
 
           ray ray_obj(pov.posicion, ray_dir, false, 1e8, cfg.max_depth, background_gradient);
 
@@ -195,4 +208,4 @@ namespace render {
     }
   }
 
-}
+}  // namespace render
