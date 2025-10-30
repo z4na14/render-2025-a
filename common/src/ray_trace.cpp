@@ -58,22 +58,13 @@ namespace {
   }
 
   void reflexion_metal(render::ray & ray, parse::material const & mat, std::mt19937_64 & gen) {
-
     double const diffussion = mat.parameters[3];
-
-    render::vector const norm = ray.normal;
-    render::vector const reflected_vec = ray.direction.normalize() -
-                                         norm.scalar_multiply(2.0 * ray.direction.normalize().scalar_product(norm));
-
-    std::uniform_real_distribution<double> distrib(-diffussion, diffussion);
+    std::uniform_real_distribution distrib(-diffussion, diffussion);
     render::vector const diffussion_vec{distrib(gen), distrib(gen), distrib(gen)};
-
-    render::vector const final_direction = reflected_vec + diffussion_vec;
-    ray.direction = final_direction.normalize();
-
-    if (ray.direction.scalar_product(ray.normal) <= 0) {
-      ray.direction = reflected_vec;
-    }
+    render::vector const norm = ray.normal;
+    render::vector const aux_vec = norm.scalar_multiply(ray.direction.scalar_product(norm));
+    render::vector const init_refr = ray.direction - aux_vec.scalar_multiply(2.0);
+    ray.direction = init_refr.normalize() + diffussion_vec;
   }
 
   void reflexion_mate(render::ray & ray, std::mt19937_64 & gen) {
@@ -150,12 +141,10 @@ namespace {
       reflectance = render::vector{1.0, 1.0, 1.0};
     }
 
-    if (did_refract) {
-      // REFRACCIÓN: El nuevo rayo va "hacia dentro" (opuesto a la normal de sombreado).
-      ray.origin = new_origin - ray.normal.scalar_multiply(MIN_DISTANCE);
+    if (did_refract and ray.outwards) {
+      ray.origin = new_origin - ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
     } else {
-      // REFLEXIÓN (mate, metal, o TIR): El nuevo rayo va "hacia fuera" (en la misma dirección que la normal de sombreado).
-      ray.origin = new_origin + ray.normal.scalar_multiply(MIN_DISTANCE);
+      ray.origin = new_origin + ray.geometric_normal.scalar_multiply(MIN_DISTANCE);
     }
 
     ray.intersection = false;
