@@ -23,7 +23,7 @@ namespace render {
 
     ray(vector const & origin, vector const & direction, bool const intersection,
         double const distance, int depth,
-        std::array<render::vector, GRAD_NORM_VAL * 2 + 1> const & background)
+        std::array<vector, GRAD_NORM_VAL * 2 + 1> const & background)
         : origin{origin}, direction{direction}, intersection(intersection), distance(distance),
           depth(depth), background{background} { }
 

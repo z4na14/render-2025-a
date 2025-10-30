@@ -240,7 +240,8 @@ namespace render {
 
     std::mt19937_64 gen_pixel(pov.semilla);
     std::mt19937_64 gen_material(cfg.material_rng_seed);
-    std::uniform_real_distribution<double> distrib(-0.5, 0.5);
+    std::uniform_real_distribution distrib(-0.5, 0.5);
+    ray ray_obj{vector{0,0,0}, vector{0,0,0}, false, 0, 0, background_gradient};
 
     for (int fila = 0; fila < height; ++fila) {
       // Optimización: precalcular parte constante de fila
@@ -265,7 +266,7 @@ namespace render {
 
           vector const ray_dir_unnorm = pixel_pos - pov.posicion;
 
-          // Optimización: normalizar inline
+          // Normalizar inline
           double const mag_sq = ray_dir_unnorm.scalar_product(ray_dir_unnorm);
           double const inv_mag = 1.0 / std::sqrt(mag_sq);
           vector const ray_dir{
@@ -274,7 +275,12 @@ namespace render {
             ray_dir_unnorm.z * inv_mag
           };
 
-          ray ray_obj(pov.posicion, ray_dir, false, 1e8, cfg.max_depth, background_gradient);
+          // Modificar el mismo objeto con las nuevas variables
+          ray_obj.origin       = pov.posicion;
+          ray_obj.direction    = ray_dir;
+          ray_obj.intersection = false;
+          ray_obj.distance     = 1e8;
+          ray_obj.depth        = cfg.max_depth;
 
           vector const sample_color = calculate_colors(scene, ray_obj, gen_material);
 
