@@ -8,6 +8,7 @@
 
 namespace render {
   int constexpr GRAD_NORM_VAL = 1'000;
+  double constexpr DISTANCIA = 1e8;
 
   struct ray {
     vector origin;             // Origen del rayo (Or)

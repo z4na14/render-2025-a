@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <exception>
 
 #include "config.hpp"
 #include "logging.hpp"

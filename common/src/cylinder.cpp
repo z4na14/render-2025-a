@@ -1,16 +1,17 @@
-#include "cylinder.hpp"
-#include "ray.hpp"
-#include "vector.hpp"
-#include <algorithm>
 #include <cmath>
 #include <vector>
 
+#include "cylinder.hpp"
+#include "ray.hpp"
+#include "vector.hpp"
+#include "shape.hpp"
+
+
 namespace {
 
-  // Optimización: inline para funciones auxiliares
-  inline bool intersection_valid(render::vector const & intersec, objects::cylinder const & cyl,
+  bool intersection_valid(render::vector const & intersec, objects::cylinder const & cyl,
                                   render::vector const & axis_norm, double const half_height) {
-    // Optimización: pasar axis_norm y half_height precalculados
+    // Pasar axis_norm y half_height precalculados
     double const vec_x = intersec.x - cyl.coordinates.x;
     double const vec_y = intersec.y - cyl.coordinates.y;
     double const vec_z = intersec.z - cyl.coordinates.z;
@@ -23,7 +24,7 @@ namespace {
                       render::vector const & ray_origin, render::vector const & axis_norm,
                       double const half_height) {
 
-    // Optimización: calcular rc inline
+    // Calcular rc inline
     double const rc_x = ray_origin.x - cylinder.coordinates.x;
     double const rc_y = ray_origin.y - cylinder.coordinates.y;
     double const rc_z = ray_origin.z - cylinder.coordinates.z;
@@ -101,7 +102,7 @@ namespace {
                       render::vector const & ray_origin, render::vector const & axis_norm,
                       double const half_height) {
 
-    // Optimización: precalcular posiciones de las bases
+    // Precalcular posiciones de las bases
     double const upper_x = cylinder.coordinates.x + axis_norm.x * half_height;
     double const upper_y = cylinder.coordinates.y + axis_norm.y * half_height;
     double const upper_z = cylinder.coordinates.z + axis_norm.z * half_height;
@@ -187,7 +188,7 @@ namespace objects {
   void cylinder::cylinder_intersections(std::vector<cylinder> const & cylinders, render::ray & ray,
                                         render::vector const & ray_origin) {
     for (cylinder const & cyl : cylinders) {
-      // Optimización: precalcular valores que se usan múltiples veces
+      // Precalcular valores que se usan múltiples veces
       double const height = cyl.direction.magnitude();
       double const inv_height = 1.0 / height;
       render::vector const axis_norm{
