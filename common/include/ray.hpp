@@ -7,15 +7,16 @@
 #include "vector.hpp"
 
 namespace render {
+
   int constexpr GRAD_NORM_VAL = 1'000;
-  double constexpr DISTANCIA = 1e8;
+  double constexpr DISTANCIA  = 1e8;
 
   struct ray {
-    vector origin;             // Origen del rayo (Or)
-    vector direction;          // Dirección del rayo (dr)
-    vector normal;             // Normal a la superficie de intersección
-    vector geometric_normal;   // Normal geométrica (Verdadera)
-    bool outwards{};           // Indica si la dirección del nuevo rayo es hacia dentro o hacia afuera
+    vector origin;            // Origen del rayo (Or)
+    vector direction;         // Dirección del rayo (dr)
+    vector normal;            // Normal a la superficie de intersección
+    vector geometric_normal;  // Normal geométrica (Verdadera)
+    bool outwards{};  // Indica si la dirección del nuevo rayo es hacia dentro o hacia afuera
     bool intersection{false};  // Indica si hay intersección
     double distance{0};        // Distancia del objeto antes del rebote
     parse::material material;  // Material del objeto con el que rebota
@@ -33,5 +34,6 @@ namespace render {
 
   void assign_ray(ray & ray, double distance, vector const & normal,
                   parse::material const & material);
-}
+
+}  // namespace render
 #endif

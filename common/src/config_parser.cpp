@@ -1,16 +1,15 @@
 #include <cctype>
 #include <cmath>
+#include <cstddef>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
-#include <vector>
 #include <string>
-#include <cstddef>
+#include <vector>
 
 #include "config.hpp"
 #include "logging.hpp"
-
 
 namespace {
 

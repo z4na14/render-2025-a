@@ -6,7 +6,6 @@
 
 #include "vector.hpp"
 
-
 namespace parse {
 
   // Esto declara un tipo nuevo llamado parseparse::config.
