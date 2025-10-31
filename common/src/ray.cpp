@@ -15,7 +15,7 @@ namespace render {
     // Almacena la normal geométrica verdadera
     ray.geometric_normal = normal;
 
-    bool const front_face = ray.direction.scalar_product(normal) < 0.0;
+    bool const front_face = ray.direction.scalar_product(normal) <= 0.0;
     ray.outwards = front_face;
 
     // Almacena la normal de sombreado (siempre "mirando" al rayo)

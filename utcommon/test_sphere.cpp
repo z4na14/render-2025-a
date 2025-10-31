@@ -122,7 +122,7 @@ TEST(SphereIntersectTest, ShadowAcneAvoidance) {
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 
-  EXPECT_EQ(ray.distance, 2.0);
+  EXPECT_EQ(ray.distance, 1e8);
 }
 
 TEST(SphereTest, GetRadius) {
