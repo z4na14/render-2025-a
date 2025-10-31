@@ -11,6 +11,7 @@ set(CURRENT_DIR_SRC_FILES
   "${CMAKE_CURRENT_SOURCE_DIR}/test_scene_parser.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_pov.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_sphere.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/test_vector.cpp"
 )
 
 add_unit_test_target(
