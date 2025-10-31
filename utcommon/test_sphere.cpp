@@ -15,26 +15,25 @@ TEST(SphereIntersect, NormalHit) {
   objects::sphere sphere1{0, 0, 10, 1.0};
   sphere1.material.type = "matte";
 
-  std::vector<objects::sphere> const spheres{sphere1};
+  std::vector const spheres{sphere1};
   render::vector const ray_origin{0, 0, 0};
   render::vector const direction{0, 0, 1};
 
   std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_color;
 
-  render::ray ray{ray_origin, direction,       false, std::numeric_limits<double>::infinity(),
-                  0,          background_color};
+  render::ray ray{ray_origin, direction, false, 1e8, 0, background_color};
 
   objects::sphere::sphere_intersect(spheres, ray, ray_origin);
 
-  EXPECT_NEAR(ray.distance, 9.0, 1e-6);
-  EXPECT_NEAR(ray.normal.z, -1.0, 1e-6);
+  EXPECT_EQ(ray.distance, 9.0);
+  EXPECT_EQ(ray.normal.z, -1.0);
   EXPECT_EQ(ray.material.type, "matte");
 }
 
 TEST(SphereIntersectTest, NonNormalizedDirection) {
   objects::sphere s(0, 0, 10, 1.0);
-  s.material.type                            = "non_norm_mat";
-  std::vector<objects::sphere> const spheres = {s};
+  s.material.type           = "non_norm_mat";
+  std::vector const spheres = {s};
 
   render::vector const origin(0, 0, 0);
 
@@ -42,7 +41,7 @@ TEST(SphereIntersectTest, NonNormalizedDirection) {
   render::vector const direction(0, 0, 2);
 
   std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_array;
-  render::ray ray(origin, direction, false, std::numeric_limits<double>::infinity(), 0,
+  render::ray ray(origin, direction, false, 1e8, 0,
                   background_array);
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
@@ -72,7 +71,7 @@ TEST(SphereIntersect, MultipleSpheresClosest) {
   render::vector const direction{0, 0, 1};
   std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background;
 
-  render::ray ray{origin, direction, false, std::numeric_limits<double>::infinity(), 0, background};
+  render::ray ray{origin, direction, false, 1e8, 0, background};
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 
@@ -84,8 +83,8 @@ TEST(SphereIntersectTest, TangentHit) {
   // Test de rayo tangente con la esfera
   // Esfera en (0, 0, 10) con radio 1.0
   objects::sphere s(0, 0, 10, 1.0);
-  s.material.type                            = "tangent_mat";
-  std::vector<objects::sphere> const spheres = {s};
+  s.material.type           = "tangent_mat";
+  std::vector const spheres = {s};
 
   // Rayo desde (1, 0, 0) apuntando hacia (0, 0, 1)
   // Este rayo pasa justo por el "ecuador" X de la esfera.
@@ -93,14 +92,13 @@ TEST(SphereIntersectTest, TangentHit) {
   render::vector const direction(0, 0, 1);
   std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_array;
 
-  render::ray ray(origin, direction, false, std::numeric_limits<double>::infinity(), 0,
-                  background_array);
+  render::ray ray(origin, direction, false, 1e8, 0, background_array);
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 
   EXPECT_NEAR(ray.distance, 10.0, 1e-6);
 
-  EXPECT_NEAR(ray.normal.x, 1.0, 1e-6);
+  EXPECT_EQ(ray.normal.x, 1.0);
   EXPECT_NEAR(ray.normal.y, 0.0, 1e-6);
   EXPECT_NEAR(ray.normal.z, 0.0, 1e-6);
   EXPECT_EQ(ray.material.type, "tangent_mat");
@@ -119,12 +117,12 @@ TEST(SphereIntersectTest, ShadowAcneAvoidance) {
   render::vector const direction = origin.normalize();  // (0, 1, 0)
   std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_array;
 
-  render::ray ray(origin, direction, false, std::numeric_limits<double>::infinity(), 0,
+  render::ray ray(origin, direction, false, 1e8, 0,
                   background_array);
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 
-  EXPECT_NEAR(ray.distance, 2.0, 1e-6);
+  EXPECT_EQ(ray.distance, 2.0);
 }
 
 TEST(SphereTest, GetRadius) {
