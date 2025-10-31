@@ -24,17 +24,18 @@ try {
     std::exit(EXIT_FAILURE);
   }
 
-  std::vector<std::string> const args{argv, argv + argc};
-  util::log(std::cout, std::format("Inputted files:\n\t{0}\n\t{1}\n\t{2}", args.at(1), args.at(2),
-                                   args.at(3)));
+  auto args = std::span(argv, static_cast<size_t>(argc));
 
-  parse::config const cfg          = parse::parse_config_file(args.at(1));
-  parse::scene_context const scene = parse::parse_scenario(args.at(2));
+  util::log(std::cout, std::format("Inputted files:\n\t{0}\n\t{1}\n\t{2}", args[1], args[2],
+                                   args[3]));
+
+  parse::config const cfg          = parse::parse_config_file(args[1]);
+  parse::scene_context const scene = parse::parse_scenario(args[2]);
 
   const render::pov pov{cfg};  // POV: Le sabes al POV
   render::ray_trace(pov, cfg, scene);
 
-  render::write_color(render::vector_aos, args.at(3),
+  render::write_color(render::vector_aos, args[3],
     pov.tamanio_imagen.at(0), pov.tamanio_imagen.at(1));
 }
 

@@ -16,17 +16,15 @@ namespace render {
     vector normal;             // Normal a la superficie de intersección
     vector geometric_normal;   // Normal geométrica (Verdadera)
     bool outwards{};           // Indica si la dirección del nuevo rayo es hacia dentro o hacia afuera
-    bool intersection;         // Indica si hay intersección
-    double distance;           // Distancia del objeto antes del rebote
+    bool intersection{false};  // Indica si hay intersección
+    double distance{0};        // Distancia del objeto antes del rebote
     parse::material material;  // Material del objeto con el que rebota
     int depth;                 // Número de rebotes del rayo
     std::array<vector, GRAD_NORM_VAL * 2 + 1> background;
 
-    ray(vector const & origin, vector const & direction, bool const intersection,
-        double const distance, int depth,
+    ray(vector const & origin, vector const & direction, int depth,
         std::array<vector, GRAD_NORM_VAL * 2 + 1> const & background)
-        : origin{origin}, direction{direction}, intersection(intersection), distance(distance),
-          depth(depth), background{background} { }
+        : origin{origin}, direction{direction}, depth(depth), background{background} { }
 
     [[nodiscard]] vector at(double const lambda) const {
       return origin + direction.scalar_multiply(lambda);

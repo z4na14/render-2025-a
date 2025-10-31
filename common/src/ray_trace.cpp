@@ -223,7 +223,7 @@ namespace render {
     std::mt19937_64 gen_pixel(pov.semilla);
     std::mt19937_64 gen_material(cfg.material_rng_seed);
     std::uniform_real_distribution distrib(-0.5, 0.5);
-    ray ray_obj{vector{0,0,0}, vector{0,0,0}, false, 0, 0, background_gradient};
+    ray ray_obj{vector{0,0,0}, vector{0,0,0}, 0, background_gradient};
 
     for (int fila = 0; fila < height; ++fila) {
       // Precalcular parte constante de fila
