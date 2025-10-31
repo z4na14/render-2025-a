@@ -13,22 +13,16 @@ namespace render {
 
     constexpr vector() : x{0}, y{0}, z{0} { }
 
-    [[nodiscard]] double magnitude() const {
-      return std::sqrt(x * x + y * y + z * z);
-    }
+    [[nodiscard]] double magnitude() const { return std::sqrt(x * x + y * y + z * z); }
 
-    [[nodiscard]] constexpr double magnitude_squared() const {
-      return x * x + y * y + z * z;
-    }
+    [[nodiscard]] constexpr double magnitude_squared() const { return x * x + y * y + z * z; }
 
     [[nodiscard]] vector normalize() const {
       double const inv_mag = 1.0 / std::sqrt(x * x + y * y + z * z);
       return vector{x * inv_mag, y * inv_mag, z * inv_mag};
     }
 
-    [[nodiscard]] constexpr vector invert() const {
-      return vector{-x, -y, -z};
-    }
+    [[nodiscard]] constexpr vector invert() const { return vector{-x, -y, -z}; }
 
     [[nodiscard]] constexpr vector operator+(vector const & other) const {
       return vector{x + other.x, y + other.y, z + other.z};
@@ -60,11 +54,8 @@ namespace render {
     }
 
     [[nodiscard]] constexpr vector cross_product(vector const & other) const {
-      return vector{
-        y * other.z - z * other.y,
-        z * other.x - x * other.z,
-        x * other.y - y * other.x
-      };
+      return vector{y * other.z - z * other.y, z * other.x - x * other.z,
+                    x * other.y - y * other.x};
     }
   };
 
@@ -76,6 +67,6 @@ namespace util {
     return degrees * std::numbers::pi / 180.0;
   }
 
-}
+}  // namespace util
 
 #endif

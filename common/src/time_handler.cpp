@@ -1,17 +1,16 @@
 #include <ctime>
+#include <iostream>
 #include <print>
 #include <string>
-#include <iostream>
 
 #include "logging.hpp"
-
 
 namespace util {
 
   // Función de apoyo para imprimir el tiempo actual
-  void print_time(std::ostream& stream) {
+  void print_time(std::ostream & stream) {
     // Coger tiempo actual
-    time_t rawtime {0};
+    time_t rawtime{0};
     if (time(&rawtime) == 0) {
       std::println(std::cerr, "Unable to fetch time");
       return;
@@ -25,4 +24,4 @@ namespace util {
     std::print(stream, "[ {} ] ", timestamp);
   }
 
-}
+}  // namespace util
