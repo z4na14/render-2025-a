@@ -9,17 +9,14 @@ namespace render {
   struct vector {
     double x, y, z;
 
-    // Optimización: constexpr para constructor
     constexpr vector(double const cx, double const cy, double const cz) : x{cx}, y{cy}, z{cz} { }
 
     constexpr vector() : x{0}, y{0}, z{0} { }
 
-    // Optimización: marcar funciones pequeñas como inline
     [[nodiscard]] double magnitude() const {
       return std::sqrt(x * x + y * y + z * z);
     }
 
-    // Optimización: función para magnitud al cuadrado (evita sqrt)
     [[nodiscard]] constexpr double magnitude_squared() const {
       return x * x + y * y + z * z;
     }
