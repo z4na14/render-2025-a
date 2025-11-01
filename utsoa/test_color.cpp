@@ -17,15 +17,15 @@ protected:
         get_structure_soa().b.clear();
     }
 
-    void check_last_color(int expected_r, int expected_g, int expected_b) {
-        auto& storage = get_structure_soa();
-        ASSERT_FALSE(storage.r.empty());
-        ASSERT_FALSE(storage.g.empty());
-        ASSERT_FALSE(storage.b.empty());
+    void static check_last_color(const int expected_r, const int expected_g, const int expected_b) {
+        auto& [r, g, b] = get_structure_soa();
+        ASSERT_FALSE(r.empty());
+        ASSERT_FALSE(g.empty());
+        ASSERT_FALSE(b.empty());
 
-        EXPECT_EQ(storage.r.back(), expected_r);
-        EXPECT_EQ(storage.g.back(), expected_g);
-        EXPECT_EQ(storage.b.back(), expected_b);
+        EXPECT_EQ(r.back(), expected_r);
+        EXPECT_EQ(g.back(), expected_g);
+        EXPECT_EQ(b.back(), expected_b);
     }
 };
 
@@ -40,9 +40,9 @@ TEST_P(ColorSoaParamTest, HandlesVariousColorsAndGammas) {
     
     save_color(input_vector, inv_gamma);
 
-    int expected_r = expected_output[0];
-    int expected_g = expected_output[1];
-    int expected_b = expected_output[2];
+    const int expected_r = expected_output[0];
+    const int expected_g = expected_output[1];
+    const int expected_b = expected_output[2];
     
     check_last_color(expected_r, expected_g, expected_b);
 }
@@ -50,8 +50,8 @@ TEST_P(ColorSoaParamTest, HandlesVariousColorsAndGammas) {
 render::vector v(double x, double y, double z) { return {x, y, z}; }
 std::vector<int> i(int r, int g, int b) { return {r, g, b}; }
 
-double const G = 1.0 / 2.2;
-double const G1 = 1.0;
+double constexpr G = 1.0 / 2.2;
+double constexpr G1 = 1.0;
 
 INSTANTIATE_TEST_SUITE_P(
     ColorConversionTests,
@@ -73,23 +73,23 @@ INSTANTIATE_TEST_SUITE_P(
 
 
 TEST_F(ColorSoaTest, HandlesMultipleSequentialCalls) {
-    auto& storage = get_structure_soa();
+    auto& [r, g, b] = get_structure_soa();
     
-    ASSERT_TRUE(storage.r.empty());
+    ASSERT_TRUE(r.empty());
 
     save_color(v(1, 0, 0), 1.0);
-    EXPECT_EQ(storage.r.size(), 1);
+    EXPECT_EQ(r.size(), 1);
     check_last_color(255, 0, 0);
 
     save_color(v(0, 1, 0), 1.0);
-    EXPECT_EQ(storage.r.size(), 2);
+    EXPECT_EQ(r.size(), 2);
     check_last_color(0, 255, 0); // Comprueba el último
 
     save_color(v(0, 0, 1), 1.0);
-    EXPECT_EQ(storage.r.size(), 3);
+    EXPECT_EQ(r.size(), 3);
     check_last_color(0, 0, 255); // Comprueba el último
     
-    EXPECT_THAT(storage.r, ::testing::ElementsAre(255, 0, 0));
-    EXPECT_THAT(storage.g, ::testing::ElementsAre(0, 255, 0));
-    EXPECT_THAT(storage.b, ::testing::ElementsAre(0, 0, 255));
+    EXPECT_THAT(r, ::testing::ElementsAre(255, 0, 0));
+    EXPECT_THAT(g, ::testing::ElementsAre(0, 255, 0));
+    EXPECT_THAT(b, ::testing::ElementsAre(0, 0, 255));
 }
