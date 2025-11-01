@@ -46,7 +46,7 @@ namespace {
     double const lambda1   = (-b - sqrt_disc) * inv_2a;
     double const lambda2   = (-b + sqrt_disc) * inv_2a;
     for (double const lambda : {lambda1, lambda2}) {  // Probar la intersección más cercana primero
-      if (lambda > MIN_DISTANCE and lambda < ray.distance) {                    // Calcular intersección
+      if (lambda > MIN_DISTANCE) {
         render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda);
         if (intersection_valid(intersect, cylinder, axis_norm, half_height)) {
           // Calcular normal perpendicular
@@ -54,7 +54,7 @@ namespace {
           render::vector const perp   = objects::cylinder::perpendicular(vec, axis_norm);
           render::vector const normal = perp.normalize();
           render::assign_ray(ray, lambda, normal, cylinder.material);
-          break;
+          break; // Encontramos la intersección más cercana, salir del bucle
         }
       }
     }

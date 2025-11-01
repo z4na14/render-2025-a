@@ -3,6 +3,7 @@
 
 #include <numbers>
 #include <random>
+#include <array>
 
 #include "config.hpp"
 #include "vector.hpp"
