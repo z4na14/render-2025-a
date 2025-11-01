@@ -5,12 +5,12 @@
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
-#include <vector>
 
 #include "cylinder.hpp"
 #include "logging.hpp"
 #include "scenario.hpp"
 #include "sphere.hpp"
+#include "shape.hpp"
 
 std::unordered_map<std::string, int> const parameters = {
   // Unordered map con el número total de argumentos esperados
@@ -35,10 +35,14 @@ namespace {
     std::istringstream temp_stream(stream.str());  // Comprobación nº argumentos
     int const num = expected_param(name);
     int counter   = 0;
-    std::string aux;
+    std::string aux{0};
     (void) err;  // Evitar el error de variable sin usar cuando estamos en modo Release
 
-    while (temp_stream >> aux) {
+    temp_stream >> aux;
+    if (!temp_stream.eof()) { ++counter; }
+
+    while (!temp_stream.eof()) {
+      temp_stream >> aux;
       ++counter;
     }
 
@@ -104,7 +108,7 @@ namespace {
                  parse::scene_context & scene_ctx, std::string const & err) {
     if (type == "sphere") {
       objects::sphere obj = parse_sphere(stream, err);
-      std::string mat_name;  // mat_name = nombre del material
+      std::string mat_name{0};  // mat_name = nombre del material
       stream >> mat_name;
       auto const search = scene_ctx.materials.find(mat_name);
 
@@ -119,7 +123,7 @@ namespace {
 
     if (type == "cylinder") {
       objects::cylinder obj = parse_cylinder(stream, err);
-      std::string mat_name;  // mat_name = nombre del material
+      std::string mat_name{0};  // mat_name = nombre del material
       stream >> mat_name;
       auto const search = scene_ctx.materials.find(mat_name);
 
@@ -153,14 +157,14 @@ namespace {
 
   void parse_mat(std::string const & type, std::istringstream & stream,
                  parse::scene_context & scene_ctx, std::string const & err) {
-    std::string name;
+    std::string name{0};
     stream >> name;  // La segunda palabra de stream es el nombre del material
     parse::material const mat = mat_param(type, stream, err);
 
     if (scene_ctx.materials.contains(name)) {  // Material duplicado
       util::log(std::cerr,
                 std::format("Error: Material with name [{}] already exists\n{}", name, err));
-      throw std::runtime_error("Material with name [" + name + "] already exists");
+      throw std::runtime_error(std::format("Material with name [ {} ] already exists", name));
     }
 
     scene_ctx.materials.insert({name, mat});
@@ -175,20 +179,20 @@ namespace parse {
     scene_context scene_ctx{{}, {}, {}};
     std::ifstream file(path);
 
-    if (!file) {
+    if (!static_cast<bool>(file)) {
       util::log(std::cerr, "Error: File could not be opened");
       throw std::runtime_error("File could not be opened");
     }
 
-    std::string text;   // Esta variable contiene la línea
-    std::string first;  // Esta variable sera la primera palabra de cada línea
-    std::string err;
+    std::string text{0};   // Esta variable contiene la línea
+    std::string first{0};  // Esta variable sera la primera palabra de cada línea
+    std::string err{0};
 
     while (std::getline(file, text)) {  // Lectura del archivo
 
       std::istringstream stream(text);
       stream >> first;
-      err = "Línea: " + text;
+      err = std::format("Línea: {}", text);
 
       if (text.find_first_not_of(" \t\r") == std::string::npos) {
         // Si la linea esta vacía o llena de tab/espacios ir a la próxima iteración

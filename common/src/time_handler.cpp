@@ -1,6 +1,5 @@
 #include <ctime>
 #include <iostream>
-#include <print>
 #include <string>
 
 #include "logging.hpp"
@@ -12,7 +11,7 @@ namespace util {
     // Coger tiempo actual
     time_t rawtime{0};
     if (time(&rawtime) == 0) {
-      std::println(std::cerr, "Unable to fetch time");
+      std::cerr << "Unable to fetch time" << '\n';
       return;
     }
 
