@@ -2,6 +2,7 @@
 #define COLOR_SOA_HPP
 
 #include <vector>
+#include "vector.hpp"
 
 namespace render {
 
@@ -15,6 +16,7 @@ namespace render {
     static color_storage color;
     return color;
   }
+  void save_color(vector const & rgb, double const inv_gamma);
 
 }  // namespace render
 #endif

@@ -55,8 +55,7 @@ void cylinder_curve(objects::cylinder const & cyl, CylinderPrecalc const & preca
          if (intersection_valid(intersect, cyl, precalc)) {
             render::vector const vec = intersect - cyl.coordinates;
             render::vector const perp   = objects::cylinder::perpendicular(vec, precalc.axis_norm);
-            render::vector const normal = perp.normalize();
-            render::assign_ray(ray, lambda, normal, cyl.material);
+            render::assign_ray(ray, lambda, perp, cyl.material);
             break;
          }
       }
