@@ -52,14 +52,15 @@ namespace {
 
     for (double const lambda : {lambda1, lambda2}) {
       if (lambda > MIN_DISTANCE) {
-        render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda);
-        if (intersection_valid(intersect, cyl, precalc)) {
-          render::vector const vec  = intersect - cyl.coordinates;
-          render::vector const perp = objects::cylinder::perpendicular(vec, precalc.axis_norm);
-          render::assign_ray(ray, lambda, perp, cyl.material);
-          break;
-        }
-      }
+
+         render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda);
+         if (intersection_valid(intersect, cyl, precalc)) {
+            render::vector const vec = intersect - cyl.coordinates;
+            render::vector const perp   = objects::cylinder::perpendicular(vec, precalc.axis_norm);
+            render::assign_ray(ray, lambda, perp, cyl.material);
+            break;
+    	}
+	}
     }
   }
 
@@ -136,5 +137,4 @@ namespace objects {
       ::cylinder_bases(cyl, precalc, ray, ray_origin);
     }
   }
-
-}  // namespace objects
+}   // namespace objects

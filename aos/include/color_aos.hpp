@@ -14,6 +14,7 @@ namespace render {
     return color;
   }
 
+
 }  // namespace render
 
 #endif
