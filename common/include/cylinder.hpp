@@ -15,16 +15,17 @@ namespace objects {
     render::vector direction;
 
     [[nodiscard]] static render::vector perpendicular(render::vector const & a,
-                                                      render::vector const & b) {
-      // Calcula la proyección de 'a' sobre 'b' y la resta de 'a'
-      // La b debe estar ya normalizada
-      // (a · b)
+                                                          render::vector const & b) {
+      // Fórmula de proyección robusta: a - ( (a·b) / (b·b) ) * b
       double const a_dot_b = a.scalar_product(b);
+      double const b_dot_b = b.scalar_product(b);
 
-      // b * (a · b)
-      render::vector const projection = b.scalar_multiply(a_dot_b);
+      // Evitar división por cero si el vector 'b' es nulo
+      if (std::abs(b_dot_b) < MIN_DENOM) {
+        return a;
+      }
 
-      // a - Proyección
+      render::vector const projection = b.scalar_multiply(a_dot_b / b_dot_b);
       return a - projection;
     }
 

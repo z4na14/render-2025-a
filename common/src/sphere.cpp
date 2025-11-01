@@ -15,7 +15,7 @@ namespace {
     return rc;
   }
 
-  double calculate_lambda(double discriminant, double a, double b) {
+  double calculate_lambda(double const discriminant, double const a, double const b) {
     // Optimización: calcular sqrt y división una sola vez
     double const sqrt_discriminant = std::sqrt(discriminant);
     double const inv_2a            = 1.0 / (2.0 * a);

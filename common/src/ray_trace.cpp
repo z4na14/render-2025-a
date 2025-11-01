@@ -25,8 +25,7 @@ namespace {
   }
 
   // Precalculación del gradiente en un hilo con todos los valores accesibles en orden
-  void precalcular_gradiente(
-      parse::config const & cfg,
+  void precalcular_gradiente(parse::config const & cfg,
       std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> & gradiente_vec) {
     constexpr size_t iter_max_val = static_cast<size_t>(render::GRAD_NORM_VAL) * 2 + 1;
 
@@ -183,8 +182,8 @@ namespace {
                           reflected_color.z * reflectance.z};
   }
 
-  void change_ray(render::ray & ray_obj, parse::config cfg, render::pov pov,
-                  render::vector pixel_pos) {
+  void change_ray(render::ray & ray_obj, parse::config const & cfg, render::pov const & pov,
+                  render::vector const & pixel_pos) {
     render::vector const ray_dir_unnorm = pixel_pos - pov.posicion;
 
     double const mag_sq  = ray_dir_unnorm.scalar_product(ray_dir_unnorm);
