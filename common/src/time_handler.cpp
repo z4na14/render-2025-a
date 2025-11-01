@@ -21,7 +21,7 @@ namespace util {
     timestamp.erase(timestamp.end() - 5, timestamp.end());
     timestamp.erase(0, 10);
 
-    std::print(stream, "[ {} ] ", timestamp);
+    stream << "[" << timestamp << "]\n";
   }
 
 }  // namespace util
