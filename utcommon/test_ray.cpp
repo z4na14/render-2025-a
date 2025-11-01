@@ -1,6 +1,8 @@
 #include <cmath>
 #include <gtest/gtest.h>
-#include <limits>
+#include <array>
+#include <string>
+#include <numbers>
 
 #include "ray.hpp"
 #include "shape.hpp"
@@ -362,7 +364,7 @@ TEST(RayAtTest, DiagonalDirection) {
   render::ray const ray = create_test_ray(origin, direction);
 
   // La dirección está normalizada en create_test_ray
-  double const sqrt3         = std::sqrt(3.0);
+  double constexpr sqrt3         = std::numbers::sqrt3;
   render::vector const point = ray.at(sqrt3);
 
   EXPECT_NEAR(point.x, 1.0, EPSILON);

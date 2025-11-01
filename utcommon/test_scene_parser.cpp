@@ -3,7 +3,6 @@
 #include <fstream>
 #include <string>
 #include <stdexcept>
-#include <cmath>
 
 #include "scenario.hpp"
 

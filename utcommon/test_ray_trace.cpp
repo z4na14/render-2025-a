@@ -3,15 +3,14 @@
 #include <random>
 #include <array>
 #include <vector>
+#include <cstddef>
 
 #include "ray_trace.hpp"
 #include "ray.hpp"
 #include "vector.hpp"
 #include "shape.hpp"
 #include "sphere.hpp"
-#include "cylinder.hpp"
 #include "config.hpp"
-#include "scenario.hpp"
 
 // Mock de save_color para los tests
 // Simula el comportamiento sin necesitar las estructuras AOS/SOA reales
@@ -49,7 +48,7 @@ std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> create_test_background
   std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> bg{};
   for (size_t i = 0; i < bg.size(); ++i) {
     const double t = static_cast<double>(i) / (bg.size() - 1);
-    bg[i] = render::vector(t, t, t); // Gradiente simple de negro a blanco
+    bg.at(i) = render::vector(t, t, t); // Gradiente simple de negro a blanco
   }
   return bg;
 }
@@ -232,8 +231,8 @@ TEST(BackgroundTest, TopOfImageIsLightColor) {
   auto const bg = create_test_background();
 
   // dir_y = 1.0 (arriba) debería dar el color claro
-  constexpr size_t index = static_cast<size_t>((1.0 + 1.0) * render::GRAD_NORM_VAL);
-  render::vector const color = bg[index];
+  constexpr auto index = static_cast<size_t>((1.0 + 1.0) * render::GRAD_NORM_VAL);
+  auto const color = bg[index];
 
   // Debería estar cerca del blanco (1, 1, 1) en nuestro gradiente de prueba
   EXPECT_GT(color.x, 0.9);
@@ -243,8 +242,8 @@ TEST(BackgroundTest, BottomOfImageIsDarkColor) {
   auto const bg = create_test_background();
 
   // dir_y = -1.0 (abajo) debería dar el color oscuro
-  constexpr size_t index = static_cast<size_t>((-1.0 + 1.0) * render::GRAD_NORM_VAL);
-  render::vector const color = bg[index];
+  constexpr auto index = static_cast<size_t>((-1.0 + 1.0) * render::GRAD_NORM_VAL);
+  auto const color = bg[index];
 
   // Debería estar cerca del negro (0, 0, 0) en nuestro gradiente de prueba
   EXPECT_LT(color.x, 0.1);
@@ -486,7 +485,7 @@ TEST(PixelJitterTest, JitterInRange) {
   std::uniform_real_distribution<double> distrib(-0.5, 0.5);
 
   for (int i = 0; i < 100; ++i) {
-    double jitter = distrib(gen);
+    const double jitter = distrib(gen);
     EXPECT_GE(jitter, -0.5);
     EXPECT_LE(jitter, 0.5);
   }
