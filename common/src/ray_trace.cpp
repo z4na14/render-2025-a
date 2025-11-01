@@ -178,9 +178,7 @@ namespace {
     // Llamada recursiva
     render::vector const reflected_color = calculate_colors(scene, ray, gen);
 
-    // Optimización: multiplicación componente a componente inline
-    return render::vector{reflected_color.x * reflectance.x, reflected_color.y * reflectance.y,
-                          reflected_color.z * reflectance.z};
+    return reflected_color * reflectance;
   }
 
   void change_ray(render::ray & ray_obj, parse::config cfg, render::pov pov,
@@ -244,8 +242,7 @@ namespace render {
           vector const sample_color = calculate_colors(scene, ray_obj, gen_material);
           sum_color(color_sum, sample_color);
         }
-        render::vector const avg_rgb{color_sum.x * inv_samples, color_sum.y * inv_samples,
-                                     color_sum.z * inv_samples};
+        render::vector const avg_rgb = color_sum.scalar_multiply(inv_samples);
         save_color(avg_rgb, inv_gamma);
       }
     }

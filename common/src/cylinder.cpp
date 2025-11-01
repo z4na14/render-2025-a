@@ -34,7 +34,7 @@ namespace {
     if (std::abs(a) < MIN_DENOM) {
       return;
     }
-    double const b             = 2.0 * dir_perp.scalar_product(rc_perp);
+    double const b             = dir_perp.scalar_product(rc_perp) * 2.0;
     double const r_sq          = cylinder.r * cylinder.r;
     double const c             = rc_perp.scalar_product(rc_perp) - r_sq;
     double const discriminante = b * b - 4.0 * a * c;
@@ -47,7 +47,7 @@ namespace {
     double const lambda2   = (-b + sqrt_disc) * inv_2a;
     for (double const lambda : {lambda1, lambda2}) {  // Probar la intersección más cercana primero
       if (lambda > MIN_DISTANCE) {                    // Calcular intersección
-        render::vector const intersect = (ray_origin + ray.direction).scalar_multiply(lambda);
+        render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda);
         if (intersection_valid(intersect, cylinder, axis_norm, half_height)) {
           // Calcular normal perpendicular
           render::vector const vec    = intersect - cylinder.coordinates;
