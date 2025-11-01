@@ -1,13 +1,12 @@
-#include "ray_trace.hpp"
-
 #include <cmath>
-#include <cstddef>
 #include <gsl/gsl>
 #include <random>
 #include <array>
 #include <vector>
 #include <algorithm>
+#include <cstddef>
 
+#include "ray_trace.hpp"
 #include "scenario.hpp"
 #include "config.hpp"
 #include "cylinder.hpp"
@@ -98,9 +97,9 @@ namespace {
                                                                   rayo.direction.z * inv_dir_mag};
 
       double const dot_product    = -unit_dir.scalar_product(rayo.normal);
-      double const cos_theta        = std::min(dot_product, 1.0);
-      double const sin_theta_sq = 1.0 - cos_theta * cos_theta;
-      double const refr_correct = rayo.outwards ? (1.0 / refr) : refr;
+      double const cos_theta      = std::min(dot_product, 1.0);
+      double const sin_theta_sq   = 1.0 - cos_theta * cos_theta;
+      double const refr_correct   = rayo.outwards ? (1.0 / refr) : refr;
 
       if (refr_correct * refr_correct * sin_theta_sq > 1.0) {
           // Reflexión total interna

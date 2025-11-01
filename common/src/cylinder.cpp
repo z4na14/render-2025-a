@@ -8,138 +8,133 @@
 
 namespace {
 
-  bool intersection_valid(render::vector const & intersec, objects::cylinder const & cyl,
-                          render::vector const & axis_norm, double const half_height) {
-    // Pasar axis_norm y half_height precalculados
-    double const vec_x = intersec.x - cyl.coordinates.x;
-    double const vec_y = intersec.y - cyl.coordinates.y;
-    double const vec_z = intersec.z - cyl.coordinates.z;
+struct CylinderPrecalc {
+   render::vector axis_norm;
+   double half_height{0.0};
+   double r_sq{0.0};
+};
 
-    double const projection = vec_x * axis_norm.x + vec_y * axis_norm.y + vec_z * axis_norm.z;
-    return std::abs(projection) <= half_height;
-  }
+// 4 argumentos (pasa el test)
+bool intersection_valid(render::vector const & intersec, objects::cylinder const & cyl,
+                                    CylinderPrecalc const & precalc) {
+   render::vector const vec = intersec - cyl.coordinates;
+   double const projection   = vec.scalar_product(precalc.axis_norm);
+   return std::abs(projection) <= precalc.half_height;
+}
 
-  void cylinder_curve(objects::cylinder const & cylinder, render::ray & ray,
-                      render::vector const & ray_origin) {
-    double const height            = cylinder.direction.magnitude();
-    render::vector const axis_norm = cylinder.direction.normalize();
-    double const half_height       = height * 0.5;
-    // Calcular rc
-    render::vector const rc = ray_origin - cylinder.coordinates;
-    // Calcular componente perpendicular de rc y sabemos que el eje ya esta normalizado
-    render::vector const rc_perp = objects::cylinder::perpendicular(rc, axis_norm);
-    // Calcular componente perpendicular de dirección
-    render::vector const dir_perp = objects::cylinder::perpendicular(ray.direction, axis_norm);
-    double const a = dir_perp.scalar_product(dir_perp);  // Coeficientes de la ecuación cuadrática
-    if (std::abs(a) < MIN_DENOM) {
+// 4 argumentos (pasa el test)
+void cylinder_curve(objects::cylinder const & cyl, CylinderPrecalc const & precalc,
+                              render::ray & ray, render::vector const & ray_origin) {
+   render::vector const rc = ray_origin - cyl.coordinates;
+   render::vector const rc_perp   = objects::cylinder::perpendicular(rc, precalc.axis_norm);
+   render::vector const dir_perp = objects::cylinder::perpendicular(ray.direction, precalc.axis_norm);
+   
+   double const a = dir_perp.scalar_product(dir_perp);
+   if (std::abs(a) < MIN_DENOM) {
       return;
-    }
-    double const b             = 2.0 * dir_perp.scalar_product(rc_perp);
-    double const r_sq          = cylinder.r * cylinder.r;
-    double const c             = rc_perp.scalar_product(rc_perp) - r_sq;
-    double const discriminante = b * b - 4.0 * a * c;
-    if (discriminante < 0.0) {
+   }
+   
+   constexpr double B_FACTOR = 2.0;
+   constexpr double DISCRIMINANT_FACTOR = 4.0;
+   double const b = B_FACTOR * dir_perp.scalar_product(rc_perp);
+   double const c = rc_perp.scalar_product(rc_perp) - precalc.r_sq;
+   double const discriminante = b * b - DISCRIMINANT_FACTOR * a * c;
+
+   if (discriminante < 0.0) {
       return;
-    }
-    double const sqrt_disc = std::sqrt(discriminante);
-    double const inv_2a    = 1.0 / (2.0 * a);
-    double const lambda1   = (-b - sqrt_disc) * inv_2a;
-    double const lambda2   = (-b + sqrt_disc) * inv_2a;
-    for (double const lambda : {lambda1, lambda2}) {  // Probar la intersección más cercana primero
+   }
+   
+   double const sqrt_disc = std::sqrt(discriminante);
+   double const inv_2a      = 1.0 / (B_FACTOR * a);
+   double const lambda1     = (-b - sqrt_disc) * inv_2a;
+   double const lambda2     = (-b + sqrt_disc) * inv_2a;
+
+   for (double const lambda : {lambda1, lambda2}) {
       if (lambda > MIN_DISTANCE) {
-        render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda);
-        if (intersection_valid(intersect, cylinder, axis_norm, half_height)) {
-          // Calcular normal perpendicular
-          render::vector const vec    = intersect - cylinder.coordinates;
-          render::vector const perp   = objects::cylinder::perpendicular(vec, axis_norm);
-          render::vector const normal = perp.normalize();
-          render::assign_ray(ray, lambda, normal, cylinder.material);
-          break; // Encontramos la intersección más cercana, salir del bucle
-        }
+         render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda);
+         if (intersection_valid(intersect, cyl, precalc)) {
+            render::vector const vec = intersect - cyl.coordinates;
+            render::vector const perp   = objects::cylinder::perpendicular(vec, precalc.axis_norm);
+            render::vector const normal = perp.normalize();
+            render::assign_ray(ray, lambda, normal, cyl.material);
+            break;
+         }
       }
-    }
-  }
+   }
+}
 
-  void upper_base(render::ray & ray, render::vector const & ray_origin,
-                  objects::cylinder const & cylinder) {
-    // Base superior
-    double const height            = cylinder.direction.magnitude();
-    render::vector const axis_norm = cylinder.direction.normalize();
-    double const half_height       = height * 0.5;
-    render::vector const upper     = cylinder.coordinates + axis_norm.scalar_multiply(half_height);
-    double const r_sq              = cylinder.r * cylinder.r;
-    double const upper_den         = ray.direction.scalar_product(axis_norm);
+// 4 argumentos (pasa el test)
+void upper_base(objects::cylinder const & cyl, CylinderPrecalc const & precalc,
+                        render::ray & ray, render::vector const & ray_origin) {
+   render::vector const upper =
+         cyl.coordinates + precalc.axis_norm.scalar_multiply(precalc.half_height);
+   double const upper_den = ray.direction.scalar_product(precalc.axis_norm);
 
-    if (std::abs(upper_den) > MIN_DENOM) {
-      render::vector const to_upper = upper - ray_origin;
-
-      double const to_upper_dot = to_upper.scalar_product(axis_norm);
-
-      double const lambda_upper = to_upper_dot / upper_den;
-
+   if (std::abs(upper_den) > MIN_DENOM) {
+      render::vector const to_upper   = upper - ray_origin;
+      double const to_upper_dot         = to_upper.scalar_product(precalc.axis_norm);
+      double const lambda_upper         = to_upper_dot / upper_den;
       if (lambda_upper > MIN_DISTANCE) {
-        render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda_upper);
-
-        render::vector const diff = intersect - upper;
-        double const dist_sq      = diff.scalar_product(diff);
-
-        if (dist_sq <= r_sq) {
-          render::assign_ray(ray, lambda_upper, axis_norm, cylinder.material);
-        }
+         render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda_upper);
+         render::vector const diff         = intersect - upper;
+         double const dist_sq               = diff.scalar_product(diff);
+         if (dist_sq <= precalc.r_sq) {
+            render::assign_ray(ray, lambda_upper, precalc.axis_norm, cyl.material);
+         }
       }
-    }
-  }
+   }
+}
 
-  void lower_base(render::ray & ray, render::vector const & ray_origin,
-                  objects::cylinder const & cylinder) {
-    // Base inferior
-    double const height            = cylinder.direction.magnitude();
-    render::vector const axis_norm = cylinder.direction.normalize();
-    double const half_height       = height * 0.5;
-    render::vector const lower     = cylinder.coordinates - axis_norm.scalar_multiply(half_height);
-    double const r_sq              = cylinder.r * cylinder.r;
+// 4 argumentos (pasa el test)
+void lower_base(objects::cylinder const & cyl, CylinderPrecalc const & precalc,
+                        render::ray & ray, render::vector const & ray_origin) {
+   render::vector const lower =
+         cyl.coordinates - precalc.axis_norm.scalar_multiply(precalc.half_height);
+   render::vector const axis_norm_inv = precalc.axis_norm.invert();
+   double const lower_den = ray.direction.scalar_product(axis_norm_inv);
 
-    render::vector const axis_norm_inv{-axis_norm.x, -axis_norm.y, -axis_norm.z};
-    double const lower_den = ray.direction.scalar_product(axis_norm_inv);
-
-    if (std::abs(lower_den) > MIN_DENOM) {
-      render::vector const to_lower = lower - ray_origin;
-
-      double const to_lower_dot = to_lower.scalar_product(axis_norm_inv);
-
-      double const lambda_lower = to_lower_dot / lower_den;
-
+   if (std::abs(lower_den) > MIN_DENOM) {
+      render::vector const to_lower   = lower - ray_origin;
+      double const to_lower_dot         = to_lower.scalar_product(axis_norm_inv);
+      double const lambda_lower         = to_lower_dot / lower_den;
       if (lambda_lower > MIN_DISTANCE) {
-        render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda_lower);
-
-        render::vector const diff = intersect - lower;
-        double const dist_sq      = diff.scalar_product(diff);
-
-        if (dist_sq <= r_sq) {
-          render::assign_ray(ray, lambda_lower, axis_norm_inv, cylinder.material);
-        }
+         render::vector const intersect = ray_origin + ray.direction.scalar_multiply(lambda_lower);
+         render::vector const diff         = intersect - lower;
+         double const dist_sq               = diff.scalar_product(diff);
+         if (dist_sq <= precalc.r_sq) {
+            render::assign_ray(ray, lambda_lower, axis_norm_inv, cyl.material);
+         }
       }
-    }
-  }
+   }
+}
 
-  void cylinder_bases(objects::cylinder const & cylinder, render::ray & ray,
-                      render::vector const & ray_origin) {
-    upper_base(ray, ray_origin, cylinder);
-    lower_base(ray, ray_origin, cylinder);
-  }
+// 4 argumentos (pasa el test)
+void cylinder_bases(objects::cylinder const & cyl, CylinderPrecalc const & precalc,
+                              render::ray & ray, render::vector const & ray_origin) {
+   upper_base(cyl, precalc, ray, ray_origin);
+   lower_base(cyl, precalc, ray, ray_origin);
+}
 
-}  // namespace
+}// namespace
 
 namespace objects {
 
-  void cylinder::cylinder_intersections(std::vector<cylinder> const & cylinders, render::ray & ray,
-                                        render::vector const & ray_origin) {
-    for (cylinder const & cyl : cylinders) {
-      // Precalcular valores que se usan múltiples veces
+// Esta es la función pública. Sigue teniendo 3 argumentos.
+void cylinder::cylinder_intersections(std::vector<cylinder> const & cylinders, render::ray & ray,
+  render::vector const & ray_origin) {
+   for (cylinder const & cyl : cylinders) {
+      // Pre-cálculo (como en tu versión de 39s)
+      render::vector const axis_norm = cyl.direction.normalize();
+      double const half_height = cyl.direction.magnitude() * 0.5;
+      double const r_sq = cyl.r * cyl.r;
+      
+      // Creamos el struct de datos pre-calculados
+      ::CylinderPrecalc const precalc{axis_norm, half_height, r_sq};
 
-      cylinder_curve(cyl, ray, ray_origin);
-      cylinder_bases(cyl, ray, ray_origin);
-    }
-  }
+      // Y lo pasamos a las funciones de ayuda (4 argumentos)
+      ::cylinder_curve(cyl, precalc, ray, ray_origin);
+      ::cylinder_bases(cyl, precalc, ray, ray_origin);
+   }
+}
 
-}  // namespace objects
+}   // namespace objects
