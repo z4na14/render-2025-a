@@ -1,9 +1,12 @@
 set(COMMON_SRC_FILES 
   "${CMAKE_SOURCE_DIR}/soa/src/color.cpp"
+  "${CMAKE_SOURCE_DIR}/soa/src/output.cpp"
 )
 
 set(CURRENT_DIR_SRC_FILES 
   "${CMAKE_CURRENT_SOURCE_DIR}/test_color.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/test_main.cpp"
+
 )
 
  add_unit_test_target(
