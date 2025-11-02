@@ -20,7 +20,7 @@ namespace util {
     timestamp.erase(timestamp.end() - 5, timestamp.end());
     timestamp.erase(0, 10);
 
-    stream << "[" << timestamp << "]\n";
+    stream << "[" << timestamp << "] ";
   }
 
 }  // namespace util
