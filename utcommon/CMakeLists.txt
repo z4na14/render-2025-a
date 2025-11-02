@@ -14,7 +14,6 @@ set(CURRENT_DIR_SRC_FILES
   "${CMAKE_CURRENT_SOURCE_DIR}/test_cylinder.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_ray.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_ray_trace.cpp"
-
 )
 
 add_unit_test_target(
