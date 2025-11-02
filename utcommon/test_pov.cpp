@@ -6,7 +6,7 @@
 
 
 TEST(PovTest, DefaultConfigInitialization) {
-  const parse::config cfg;
+  constexpr parse::config cfg;
   const render::pov pov_obj(cfg);
 
   // Verificar que se inicializaron los valores básicos
@@ -46,7 +46,7 @@ TEST(PovTest, FocalVectorCalculation) {
 
   const render::pov pov_obj(cfg);
 
-  const render::vector expected(0.0, 0.0, -10.0);
+  constexpr render::vector expected(0.0, 0.0, -10.0);
   EXPECT_TRUE(pov_obj.vector_focal == expected);
 }
 
@@ -72,7 +72,7 @@ TEST(PovTest, FieldOfViewConversion) {
 }
 
 TEST(PovTest, DirectorVectorsOrthogonal) {
-  const parse::config cfg;
+  constexpr parse::config cfg;
   const render::pov pov_obj(cfg);
 
   // Los vectores directores deben ser ortogonales entre sí
@@ -86,7 +86,7 @@ TEST(PovTest, DirectorVectorsOrthogonal) {
 }
 
 TEST(PovTest, DirectorVectorsNormalized) {
-  const parse::config cfg;
+  constexpr parse::config cfg;
   const render::pov pov_obj(cfg);
 
   // Los vectores directores deben ser unitarios
@@ -96,7 +96,7 @@ TEST(PovTest, DirectorVectorsNormalized) {
 }
 
 TEST(PovTest, WindowSizePositive) {
-  const parse::config cfg;
+  constexpr parse::config cfg;
   const render::pov pov_obj(cfg);
 
   // El tamaño de la ventana debe ser positivo
@@ -105,7 +105,7 @@ TEST(PovTest, WindowSizePositive) {
 }
 
 TEST(PovTest, VectorPvNegativeDirection) {
-  const parse::config cfg;
+  constexpr parse::config cfg;
   const render::pov pov_obj(cfg);
 
   // vector_pv debe tener sentido opuesto a director_v

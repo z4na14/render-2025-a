@@ -3,6 +3,7 @@
 #include "vector.hpp"
 
 namespace render {
+
   void assign_ray(ray & ray, double const distance, vector const & normal,
                   parse::material const & material) {
     if (distance < MIN_DISTANCE or distance >= ray.distance) {
@@ -15,12 +16,13 @@ namespace render {
     // Almacena la normal geométrica verdadera
     ray.geometric_normal = normal;
 
-    bool const front_face = ray.direction.scalar_product(normal) <= 0.0;
-    ray.outwards = front_face;
+    bool const front_face = ray.direction.scalar_product(normal) < 0.0;
+    ray.outwards          = front_face;
 
     // Almacena la normal de sombreado (siempre "mirando" al rayo)
-    ray.normal = front_face ? normal : normal.invert();
+    ray.normal       = front_face ? normal : normal.invert();
     ray.intersection = true;
-    ray.material = material;
+    ray.material     = material;
   }
-}
+
+}  // namespace render

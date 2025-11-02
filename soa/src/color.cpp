@@ -1,23 +1,27 @@
-#include <vector>
-#include <gsl/gsl>
+#include <algorithm>
 #include <cmath>
+#include <gsl/gsl>
+#include <vector>
 
 #include "color_soa.hpp"
-
+#include "ray_trace.hpp"
+#include "vector.hpp"
 
 namespace render {
 
-  color_storage structure_soa = {};
-
-  void save_color(int const r, int const g, int const b, double const inv_gamma) {
+  void save_color(vector const & rgb, double const inv_gamma) {
     // Se les aplica la correción de gamma y se normaliza a 8 bits
-    const int r_corr = gsl::narrow_cast<int>(std::pow(r, inv_gamma) * 255);
-    const int g_corr = gsl::narrow_cast<int>(std::pow(g, inv_gamma) * 255);
-    const int b_corr = gsl::narrow_cast<int>(std::pow(b, inv_gamma) * 255);
+    double const r_clamped = std::max(0.0, rgb.x);
+    double const g_clamped = std::max(0.0, rgb.y);
+    double const b_clamped = std::max(0.0, rgb.z);
 
-    structure_soa.r.push_back(r_corr);
-    structure_soa.g.push_back(g_corr);
-    structure_soa.b.push_back(b_corr);
+    int const r_corr = gsl::narrow_cast<int>(std::pow(r_clamped, inv_gamma) * 255);
+    int const g_corr = gsl::narrow_cast<int>(std::pow(g_clamped, inv_gamma) * 255);
+    int const b_corr = gsl::narrow_cast<int>(std::pow(b_clamped, inv_gamma) * 255);
+
+    get_structure_soa().r.push_back(r_corr);
+    get_structure_soa().g.push_back(g_corr);
+    get_structure_soa().b.push_back(b_corr);
   }
 
 }  // namespace render

@@ -3,13 +3,17 @@
 
 #include <vector>
 
-
 namespace render {
 
   struct color_storage {
     int r, g, b;
   };
-  extern std::vector<color_storage> vector_aos;
+
+  inline std::vector<color_storage> & get_vector_aos() {
+    static std::vector<color_storage> color;
+    return color;
+  }
 
 }  // namespace render
+
 #endif
