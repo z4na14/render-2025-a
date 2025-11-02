@@ -20,8 +20,8 @@ namespace {
     int r, g, b;
   };
 
-  inline std::vector<MockColor> get_saved_colors() {
-    static std::vector<MockColor> const g_saved_colors;  // Para verificar en tests si es necesario
+  std::vector<MockColor>& get_saved_colors() {
+    static std::vector<MockColor> g_saved_colors;  // Para verificar en tests si es necesario
     return g_saved_colors;
   }
 
@@ -29,7 +29,7 @@ namespace {
 
 namespace render {
 
-  void save_color(render::vector const & rgb, double const inv_gamma) {
+  void save_color(vector const & rgb, double const inv_gamma) {
     // Aplicar corrección gamma como en la implementación real
     int const r_corr = static_cast<int>(std::pow(rgb.x, inv_gamma) * 255);
     int const g_corr = static_cast<int>(std::pow(rgb.y, inv_gamma) * 255);
