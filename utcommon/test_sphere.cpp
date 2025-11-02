@@ -1,6 +1,5 @@
 #include <array>
 #include <gtest/gtest.h>
-#include <limits>
 
 #include "ray.hpp"
 #include "shape.hpp"
@@ -16,12 +15,12 @@ TEST(SphereIntersect, NormalHit) {
   sphere1.material.type = "matte";
 
   std::vector const spheres{sphere1};
-  render::vector const ray_origin{0, 0, 0};
-  render::vector const direction{0, 0, 1};
+  constexpr render::vector ray_origin{0, 0, 0};
+  constexpr render::vector direction{0, 0, 1};
 
-  std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_color;
+  constexpr std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1>  background_color;
 
-  render::ray ray{ray_origin, direction, false, 1e8, 0, background_color};
+  render::ray ray{ray_origin, direction, 0, background_color};
 
   objects::sphere::sphere_intersect(spheres, ray, ray_origin);
 
@@ -35,14 +34,13 @@ TEST(SphereIntersectTest, NonNormalizedDirection) {
   s.material.type           = "non_norm_mat";
   std::vector const spheres = {s};
 
-  render::vector const origin(0, 0, 0);
+  constexpr render::vector origin(0, 0, 0);
 
   // Uso de un vector no normalizado
-  render::vector const direction(0, 0, 2);
+  constexpr render::vector direction(0, 0, 2);
 
-  std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_array;
-  render::ray ray(origin, direction, false, 1e8, 0,
-                  background_array);
+  constexpr std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1>  background_array;
+  render::ray ray(origin, direction, 0, background_array);
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 
@@ -67,11 +65,11 @@ TEST(SphereIntersect, MultipleSpheresClosest) {
 
   std::vector<objects::sphere> const spheres{sphere1, sphere2};
 
-  render::vector const origin{0, 0, 0};
-  render::vector const direction{0, 0, 1};
-  std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background;
+  constexpr render::vector origin{0, 0, 0};
+  constexpr render::vector direction{0, 0, 1};
+  constexpr std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> background;
 
-  render::ray ray{origin, direction, false, 1e8, 0, background};
+  render::ray ray{origin, direction, 0, background};
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 
@@ -88,11 +86,11 @@ TEST(SphereIntersectTest, TangentHit) {
 
   // Rayo desde (1, 0, 0) apuntando hacia (0, 0, 1)
   // Este rayo pasa justo por el "ecuador" X de la esfera.
-  render::vector const origin(1, 0, 0);
-  render::vector const direction(0, 0, 1);
-  std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_array;
+  constexpr render::vector origin(1, 0, 0);
+  constexpr render::vector direction(0, 0, 1);
+  constexpr std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> background_array;
 
-  render::ray ray(origin, direction, false, 1e8, 0, background_array);
+  render::ray ray(origin, direction, 0, background_array);
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 
@@ -111,14 +109,13 @@ TEST(SphereIntersectTest, ShadowAcneAvoidance) {
 
   // Simulamos un rayo que acaba de chocar en la superficie de la esfera.
   // El origen del nuevo rayo está en (0, 1, 0), justo en la superficie.
-  render::vector const origin(0, 1.0, 0);
+  constexpr render::vector origin(0, 1.0, 0);
 
   // La dirección del nuevo rayo es la normal (apuntando hacia afuera)
   render::vector const direction = origin.normalize();  // (0, 1, 0)
-  std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> const background_array;
+  constexpr std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> background_array;
 
-  render::ray ray(origin, direction, false, 1e8, 0,
-                  background_array);
+  render::ray ray(origin, direction, 0, background_array);
 
   objects::sphere::sphere_intersect(spheres, ray, origin);
 

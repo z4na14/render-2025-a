@@ -18,7 +18,7 @@ namespace render {
     vector geometric_normal;  // Normal geométrica (Verdadera)
     bool outwards{};          // Indica si la dirección del nuevo rayo es hacia dentro o hacia afuera
     bool intersection{false}; // Indica si hay intersección
-    double distance{0};       // Distancia del objeto antes del rebote
+    double distance{0.0};       // Distancia del objeto antes del rebote
     parse::material material; // Material del objeto con el que rebota
     int depth;                // Número de rebotes del rayo
     std::array<vector, GRAD_NORM_VAL * 2 + 1> background;
