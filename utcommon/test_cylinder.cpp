@@ -1,78 +1,72 @@
-#include <gtest/gtest.h>
-#include <cmath>
-#include <vector>
 #include <array>
+#include <cmath>
+#include <gtest/gtest.h>
 #include <stdexcept>
+#include <vector>
 
 #include "cylinder.hpp"
 #include "ray.hpp"
-#include "vector.hpp"
 #include "shape.hpp"
+#include "vector.hpp"
 
 namespace {
 
-constexpr double EPSILON = 1e-6;
+  constexpr double EPSILON = 1e-6;
 
-bool vectors_equal(render::vector const & a, render::vector const & b) {
-  return std::abs(a.x - b.x) < EPSILON and
-         std::abs(a.y - b.y) < EPSILON and
-         std::abs(a.z - b.z) < EPSILON;
-}
-
-// Crea un background por defecto para el rayo
-std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> create_default_background() {
-  std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> bg{};
-  for (auto & v : bg) {
-    v = render::vector({0, 0, 0});
+  bool vectors_equal(render::vector const & a, render::vector const & b) {
+    return std::abs(a.x - b.x) < EPSILON and
+           std::abs(a.y - b.y) < EPSILON and
+           std::abs(a.z - b.z) < EPSILON;
   }
-  return bg;
-}
 
-render::ray create_default_ray(render::vector const & origin, render::vector const & direction) {
-  const auto bg = create_default_background();
-  render::ray ray(origin, direction.normalize(), 0, bg);
-  ray.distance = render::DISTANCIA;
-  ray.intersection = false;
-  return ray;
-}
+  // Crea un background por defecto para el rayo
+  std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> create_default_background() {
+    std::array<render::vector, render::GRAD_NORM_VAL * 2 + 1> bg{};
+    for (auto & v : bg) {
+      v = render::vector({0, 0, 0});
+    }
+    return bg;
+  }
 
-objects::cylinder create_test_cylinder(render::vector const & pos, const double radius,
-                                       render::vector const & dir) {
-  objects::cylinder cyl(pos.x, pos.y, pos.z, radius);
-  cyl.direction = dir;
-  cyl.material = parse::material("matte");
-  return cyl;
-}
+  render::ray create_default_ray(render::vector const & origin, render::vector const & direction) {
+    auto const bg = create_default_background();
+    render::ray ray(origin, direction.normalize(), 0, bg);
+    ray.distance     = render::DISTANCIA;
+    ray.intersection = false;
+    return ray;
+  }
 
-} // namespace
+  objects::cylinder create_test_cylinder(render::vector const & pos, double const radius,
+                                         render::vector const & dir) {
+    objects::cylinder cyl(pos.x, pos.y, pos.z, radius);
+    cyl.direction = dir;
+    cyl.material  = parse::material("matte");
+    return cyl;
+  }
+
+}  // namespace
 
 TEST(CylinderConstructorTest, ValidCylinder) {
-  EXPECT_NO_THROW({
-    const objects::cylinder cyl(1, 2, 3, 1.5);
-  });
+  EXPECT_NO_THROW({ objects::cylinder const cyl(1, 2, 3, 1.5); });
 }
 
 TEST(CylinderConstructorTest, NegativeRadiusThrows) {
-  EXPECT_THROW({
-    const objects::cylinder cyl(0, 0, 0, -1.0);
-  }, std::invalid_argument);
+  EXPECT_THROW({ objects::cylinder const cyl(0, 0, 0, -1.0); }, std::invalid_argument);
 }
 
 TEST(CylinderConstructorTest, ZeroRadiusValid) {
-  EXPECT_NO_THROW({
-    const objects::cylinder cyl(0, 0, 0, 0.0);
-  });
+  EXPECT_NO_THROW({ objects::cylinder const cyl(0, 0, 0, 0.0); });
 }
 
 TEST(CylinderConstructorTest, DefaultDirection) {
-  const objects::cylinder cyl(0, 0, 0, 1.0);
+  objects::cylinder const cyl(0, 0, 0, 1.0);
   EXPECT_TRUE(vectors_equal(cyl.direction, render::vector(1, 0, 0)));
 }
 
 TEST(CylinderPerpendicularTest, BasicPerpendicular) {
   constexpr render::vector a(1, 1, 0);
   constexpr render::vector b(0, 1, 0);
-  const render::vector result = objects::cylinder::perpendicular(a, b);
+  render::vector const result = objects::cylinder::perpendicular(a, b);
 
   // El resultado debería ser perpendicular a b
   EXPECT_NEAR(result.scalar_product(b), 0.0, EPSILON);
@@ -81,7 +75,7 @@ TEST(CylinderPerpendicularTest, BasicPerpendicular) {
 TEST(CylinderPerpendicularTest, AlreadyPerpendicular) {
   constexpr render::vector a(1, 0, 0);
   constexpr render::vector b(0, 1, 0);
-  const render::vector result = objects::cylinder::perpendicular(a, b);
+  render::vector const result = objects::cylinder::perpendicular(a, b);
 
   EXPECT_TRUE(vectors_equal(result, a));
 }
@@ -89,7 +83,7 @@ TEST(CylinderPerpendicularTest, AlreadyPerpendicular) {
 TEST(CylinderPerpendicularTest, ParallelVectors) {
   constexpr render::vector a(2, 0, 0);
   constexpr render::vector b(1, 0, 0);
-  const render::vector result = objects::cylinder::perpendicular(a, b);
+  render::vector const result = objects::cylinder::perpendicular(a, b);
 
   // El componente perpendicular debería ser cero
   EXPECT_NEAR(result.magnitude(), 0.0, EPSILON);
@@ -98,14 +92,15 @@ TEST(CylinderPerpendicularTest, ParallelVectors) {
 TEST(CylinderPerpendicularTest, NullVectorB) {
   constexpr render::vector a(1, 2, 3);
   constexpr render::vector b({0, 0, 0});
-  const render::vector result = objects::cylinder::perpendicular(a, b);
+  render::vector const result = objects::cylinder::perpendicular(a, b);
 
   // Debería devolver 'a' sin modificar
   EXPECT_TRUE(vectors_equal(result, a));
 }
 
 TEST(CylinderIntersectionTest, RayIntersectsCylinderCurvedSurface) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo desde afuera hacia el cilindro vertical
   constexpr render::vector origin(-3, 0, 0);
@@ -117,16 +112,17 @@ TEST(CylinderIntersectionTest, RayIntersectsCylinderCurvedSurface) {
   objects::cylinder::cylinder_intersections(cylinders, ray, origin);
 
   EXPECT_TRUE(ray.intersection);
-  EXPECT_NEAR(ray.distance, 2.0, EPSILON); // Distancia hasta x = -1
+  EXPECT_NEAR(ray.distance, 2.0, EPSILON);  // Distancia hasta x = -1
   EXPECT_TRUE(vectors_equal(ray.geometric_normal, render::vector(-1, 0, 0)));
 }
 
 TEST(CylinderIntersectionTest, RayTangentToCylinder) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo tangente al cilindro (debería intersectar justo en el borde)
-   constexpr render::vector origin(-3, 1, 0);
-   constexpr render::vector direction(1, 0, 0);
+  constexpr render::vector origin(-3, 1, 0);
+  constexpr render::vector direction(1, 0, 0);
   render::ray ray = create_default_ray(origin, direction);
 
   std::vector<objects::cylinder> cylinders;
@@ -138,7 +134,8 @@ TEST(CylinderIntersectionTest, RayTangentToCylinder) {
 }
 
 TEST(CylinderIntersectionTest, RayMissesCylinder) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo que pasa por encima del cilindro
   constexpr render::vector origin(-3, 0, 2);
@@ -153,7 +150,8 @@ TEST(CylinderIntersectionTest, RayMissesCylinder) {
 }
 
 TEST(CylinderIntersectionTest, RayIntersectsCylinderFromInside) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo desde dentro del cilindro hacia afuera
   constexpr render::vector origin({0, 0, 0});
@@ -170,7 +168,8 @@ TEST(CylinderIntersectionTest, RayIntersectsCylinderFromInside) {
 }
 
 TEST(CylinderIntersectionTest, RayParallelToAxis) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo paralelo al eje del cilindro, pero desplazado
   constexpr render::vector origin(0.5, -3, 0);
@@ -187,7 +186,8 @@ TEST(CylinderIntersectionTest, RayParallelToAxis) {
 }
 
 TEST(CylinderBaseTest, RayIntersectsUpperBase) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo desde arriba hacia la base superior
   constexpr render::vector origin(0, 3, 0);
@@ -204,7 +204,8 @@ TEST(CylinderBaseTest, RayIntersectsUpperBase) {
 }
 
 TEST(CylinderBaseTest, RayIntersectsLowerBase) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo desde abajo hacia la base inferior
   constexpr render::vector origin(0, -3, 0);
@@ -221,7 +222,8 @@ TEST(CylinderBaseTest, RayIntersectsLowerBase) {
 }
 
 TEST(CylinderBaseTest, RayMissesBaseOutsideRadius) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo hacia la base pero fuera del radio
   constexpr render::vector origin(2, 3, 0);
@@ -236,7 +238,8 @@ TEST(CylinderBaseTest, RayMissesBaseOutsideRadius) {
 }
 
 TEST(CylinderBaseTest, RayIntersectsBaseAtEdge) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo hacia el borde de la base
   constexpr render::vector origin(1, 3, 0);
@@ -252,7 +255,8 @@ TEST(CylinderBaseTest, RayIntersectsBaseAtEdge) {
 }
 
 TEST(CylinderHeightTest, RayIntersectsCylinderButAboveHeight) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo que intersectaría la superficie curva pero está fuera de la altura
   constexpr render::vector origin(-3, 3, 0);
@@ -267,7 +271,8 @@ TEST(CylinderHeightTest, RayIntersectsCylinderButAboveHeight) {
 }
 
 TEST(CylinderHeightTest, RayIntersectsCylinderAtExactHeight) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo que intersecta justo en el límite de altura
   constexpr render::vector origin(-3, 2, 0);
@@ -282,7 +287,8 @@ TEST(CylinderHeightTest, RayIntersectsCylinderAtExactHeight) {
 }
 
 TEST(CylinderOrientationTest, HorizontalCylinderIntersection) {
-  const objects::cylinder horizontal_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(4, 0, 0));
+  objects::cylinder const horizontal_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(4, 0, 0));
 
   // Rayo hacia cilindro horizontal
   constexpr render::vector origin(0, -3, 0);
@@ -299,7 +305,8 @@ TEST(CylinderOrientationTest, HorizontalCylinderIntersection) {
 }
 
 TEST(CylinderMinDistanceTest, IntersectionTooClose) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Intersección muy cercana al origen (debería ignorarse)
   constexpr render::vector origin(-1.0001, 0, 0);
@@ -316,8 +323,8 @@ TEST(CylinderMinDistanceTest, IntersectionTooClose) {
 }
 
 TEST(CylinderMultipleTest, MultipleCylindersClosestIntersection) {
-  const objects::cylinder near_cyl = create_test_cylinder({2, 0, 0}, 1.0, render::vector(0, 4, 0));
-  const objects::cylinder far_cyl = create_test_cylinder({6, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const near_cyl = create_test_cylinder({2, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const far_cyl  = create_test_cylinder({6, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   constexpr render::vector origin(-3, 0, 0);
   constexpr render::vector direction(1, 0, 0);
@@ -329,11 +336,12 @@ TEST(CylinderMultipleTest, MultipleCylindersClosestIntersection) {
   objects::cylinder::cylinder_intersections(cylinders, ray, origin);
 
   EXPECT_TRUE(ray.intersection);
-  EXPECT_NEAR(ray.distance, 4.0, EPSILON); // Cilindro más cercano en x=1
+  EXPECT_NEAR(ray.distance, 4.0, EPSILON);  // Cilindro más cercano en x=1
 }
 
 TEST(CylinderNormalTest, NormalIsNormalized) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   constexpr render::vector origin(-3, 0, 0);
   constexpr render::vector direction(1, 0, 0);
@@ -344,12 +352,13 @@ TEST(CylinderNormalTest, NormalIsNormalized) {
   objects::cylinder::cylinder_intersections(cylinders, ray, origin);
 
   EXPECT_TRUE(ray.intersection);
-  const double normal_magnitude = ray.geometric_normal.magnitude();
+  double const normal_magnitude = ray.geometric_normal.magnitude();
   EXPECT_NEAR(normal_magnitude, 1.0, EPSILON);
 }
 
 TEST(CylinderNormalTest, OutwardsFlagSetCorrectly) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo desde afuera
   constexpr render::vector origin(-3, 0, 0);
@@ -365,7 +374,8 @@ TEST(CylinderNormalTest, OutwardsFlagSetCorrectly) {
 }
 
 TEST(CylinderAngledTest, DiagonalRayIntersection) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo diagonal que intersecta el cilindro
   constexpr render::vector origin(-3, -1, 0);
@@ -382,7 +392,8 @@ TEST(CylinderAngledTest, DiagonalRayIntersection) {
 
 TEST(CylinderAngledTest, CylinderAtAngle) {
   // Cilindro con eje diagonal
-  const objects::cylinder angled_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(2, 2, 0));
+  objects::cylinder const angled_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(2, 2, 0));
 
   constexpr render::vector origin(0, -3, 0);
   constexpr render::vector direction(0, 1, 0);
@@ -408,7 +419,8 @@ TEST(CylinderNoIntersectionTest, EmptyCylinderList) {
 }
 
 TEST(CylinderNoIntersectionTest, RayPointingAway) {
-  const objects::cylinder vertical_cyl = create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const vertical_cyl =
+      create_test_cylinder({0, 0, 0}, 1.0, render::vector(0, 4, 0));
 
   // Rayo apuntando en dirección opuesta al cilindro
   constexpr render::vector origin(-3, 0, 0);
@@ -423,7 +435,7 @@ TEST(CylinderNoIntersectionTest, RayPointingAway) {
 }
 
 TEST(CylinderSizeTest, SmallRadiusCylinder) {
-  const objects::cylinder small_cyl = create_test_cylinder({0, 0, 0}, 0.1, render::vector(0, 2, 0));
+  objects::cylinder const small_cyl = create_test_cylinder({0, 0, 0}, 0.1, render::vector(0, 2, 0));
 
   constexpr render::vector origin(-1, 0, 0);
   constexpr render::vector direction(1, 0, 0);
@@ -438,7 +450,7 @@ TEST(CylinderSizeTest, SmallRadiusCylinder) {
 }
 
 TEST(CylinderSizeTest, LargeRadiusCylinder) {
-  const objects::cylinder large_cyl = create_test_cylinder({0, 0, 0}, 5.0, render::vector(0, 2, 0));
+  objects::cylinder const large_cyl = create_test_cylinder({0, 0, 0}, 5.0, render::vector(0, 2, 0));
 
   constexpr render::vector origin(-10, 0, 0);
   constexpr render::vector direction(1, 0, 0);
@@ -453,7 +465,7 @@ TEST(CylinderSizeTest, LargeRadiusCylinder) {
 }
 
 TEST(CylinderPositionTest, RayIntersectsCylinderAtNonZeroY) {
-  const objects::cylinder cyl_at_y = create_test_cylinder({0, 5, 0}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const cyl_at_y = create_test_cylinder({0, 5, 0}, 1.0, render::vector(0, 4, 0));
 
   constexpr render::vector origin(-3, 5, 0);
   constexpr render::vector direction(1, 0, 0);
@@ -470,7 +482,7 @@ TEST(CylinderPositionTest, RayIntersectsCylinderAtNonZeroY) {
 TEST(CylinderPositionTest, RayIntersectsCylinderAtNonZeroZ) {
   // Este test usa un valor Z distinto de cero.
   // Cilindro vertical (eje Y) centrado en (0, 0, 5)
-  const objects::cylinder cyl_at_z = create_test_cylinder({0, 0, 5}, 1.0, render::vector(0, 4, 0));
+  objects::cylinder const cyl_at_z = create_test_cylinder({0, 0, 5}, 1.0, render::vector(0, 4, 0));
 
   // Rayo desde afuera hacia el cilindro (que está en z=5)
   constexpr render::vector origin(-3, 0, 5);

@@ -1,8 +1,8 @@
+#include <array>
 #include <cmath>
 #include <gtest/gtest.h>
-#include <array>
-#include <string>
 #include <numbers>
+#include <string>
 
 #include "ray.hpp"
 #include "shape.hpp"
@@ -203,7 +203,6 @@ TEST(AssignRayTest, BackFaceWhenRaySameDirectionAsNormal) {
 
   // front_face debería ser false porque direction · normal > 0
   EXPECT_FALSE(ray.outwards);
-  // La normal de sombreado debería estar invertida
   EXPECT_TRUE(vectors_equal(ray.normal, normal.invert()));
   EXPECT_TRUE(vectors_equal(ray.geometric_normal, normal));
 }
@@ -270,7 +269,7 @@ TEST(AssignRayTest, OriginNotUpdated) {
 
   render::assign_ray(ray, distance, normal, material);
 
-  // El origen NO debería cambiar
+  // El origen no debería cambiar
   EXPECT_TRUE(vectors_equal(ray.origin, original_origin));
 }
 
@@ -364,7 +363,7 @@ TEST(RayAtTest, DiagonalDirection) {
   render::ray const ray = create_test_ray(origin, direction);
 
   // La dirección está normalizada en create_test_ray
-  double constexpr sqrt3         = std::numbers::sqrt3;
+  double constexpr sqrt3     = std::numbers::sqrt3;
   render::vector const point = ray.at(sqrt3);
 
   EXPECT_NEAR(point.x, 1.0, EPSILON);

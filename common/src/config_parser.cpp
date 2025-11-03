@@ -13,7 +13,6 @@
 
 namespace {
 
-  // FUNCIONES AUXILIARES
   // trim elimina espacios y tabs al principio de una linea. Devuelve el string sin nada de esto
   std::string trim(std::string const & s) {
     size_t a = 0;
@@ -61,8 +60,6 @@ namespace {
       throw std::runtime_error(oss.str());
     }
   }
-
-  // FUNCIONES PARA PARSEAR CADA UNO DE LOS PARAMETROS
 
   // Parsea la anchura de la imagen
   void parse_image_width(std::vector<std::string> const & tokens, parse::config & cfg,
@@ -228,8 +225,6 @@ namespace {
     }
   }
 
-  // FUNCIÓN PARA PROCESAR CADA LINEA
-
   void process_line(std::string const & line_in, parse::config & cfg) {
     std::string const line = trim(line_in);
     std::istringstream iss(line);
@@ -276,7 +271,6 @@ namespace {
 
 namespace parse {
 
-  // FUNCIÓN PRINCIPAL
   config parse_config_file(std::string const & filename) {
     std::ifstream ifs(filename);
     if (!ifs) {

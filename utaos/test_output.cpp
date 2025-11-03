@@ -132,8 +132,6 @@ TEST_F(OutputAOSTest, HandlesDataMismatchTooFewPixels) {
 
 TEST_F(OutputAOSTest, HandlesDataMismatchTooManyPixels) {
   // ¿Qué pasa si width*height es 1, pero proveemos 3 píxeles?
-  // Tu función debería escribir los 3 píxeles, aunque el encabezado
-  // solo "prometa" 1. Esto es un comportamiento esperado.
   std::vector<render::color_storage> image;
   image.push_back({1, 1, 1});
   image.push_back({2, 2, 2});
@@ -160,8 +158,6 @@ TEST_F(OutputAOSTest, HandlesDataMismatchTooManyPixels) {
 }
 
 TEST_F(OutputAOSTest, WritesPixelValuesOutsideStandardRange) {
-  // Tu 'save_color' trunca a 'int', pero ¿qué pasa si el int es > 255?
-  // La función 'write_color' no debe clamping, solo escribe lo que hay.
   std::vector<render::color_storage> image;
   image.push_back({500, -10, 999});  // Valores inválidos para PPM
 
@@ -179,8 +175,6 @@ TEST_F(OutputAOSTest, WritesPixelValuesOutsideStandardRange) {
   read_line(input_file);
   read_line(input_file);
 
-  // 'write_color' simplemente escribe los valores int,
-  // aunque un visor PPM no sepa qué hacer con ellos.
   EXPECT_EQ(read_line(input_file), "500 -10 999");
 }
 

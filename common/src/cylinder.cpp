@@ -123,7 +123,6 @@ namespace objects {
   void cylinder::cylinder_intersections(std::vector<cylinder> const & cylinders, render::ray & ray,
                                         render::vector const & ray_origin) {
     for (cylinder const & cyl : cylinders) {
-      // Pre-cálculo (como en tu versión de 39s)
       render::vector const axis_norm = cyl.direction.normalize();
       double const half_height       = cyl.direction.magnitude() * 0.5;
       double const r_sq              = cyl.r * cyl.r;

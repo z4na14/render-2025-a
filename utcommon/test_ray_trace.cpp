@@ -20,7 +20,7 @@ namespace {
     int r, g, b;
   };
 
-  std::vector<MockColor>& get_saved_colors() {
+  std::vector<MockColor> & get_saved_colors() {
     static std::vector<MockColor> g_saved_colors;  // Para verificar en tests si es necesario
     return g_saved_colors;
   }
@@ -35,7 +35,6 @@ namespace render {
     int const g_corr = static_cast<int>(std::pow(rgb.y, inv_gamma) * 255);
     int const b_corr = static_cast<int>(std::pow(rgb.z, inv_gamma) * 255);
 
-    // Guardar en el mock (opcional, para verificación en tests)
     get_saved_colors().push_back({r_corr, g_corr, b_corr});
   }
 

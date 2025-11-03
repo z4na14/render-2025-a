@@ -177,7 +177,7 @@ namespace {
       }
 
       // Hay intersección. Calcular reflectancia y preparar el siguiente rayo.
-      render::vector reflectance{1.0, 1.0, 1.0};  // Default para refractivo
+      render::vector reflectance{1.0, 1.0, 1.0};
 
       // set_origin actualiza current_ray.origin y current_ray.direction
       set_origin(ray, gen, reflectance);
